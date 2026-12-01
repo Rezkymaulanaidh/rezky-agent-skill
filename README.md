@@ -39,7 +39,7 @@ If intent on an external-facing deliverable is ambiguous, default to Hard gate a
 
 ## Install
 
-Requires an agent that loads `SKILL.md` skills. The CLI method needs Node.js 22.20 or later.
+Requires an agent that loads `SKILL.md` skills. The Skills CLI declares Node.js 22.20 or later; npm only warns on older versions, so it can run and then fail on a newer JavaScript API. On Node below 22, use the manual install, which needs no Node at all, or pin the last CLI release that still supports Node 18.
 
 ### Skills CLI
 
@@ -47,7 +47,11 @@ Requires an agent that loads `SKILL.md` skills. The CLI method needs Node.js 22.
 npx skills add Rezkymaulanaidh/rezky-agent-skill
 ```
 
-Add `-g` for every project, or `-a claude-code -a opencode` to target agents.
+Add `-g` for every project, or `-a claude-code -a opencode` to target agents. On Node 18 to 21, pin the last release that supports them:
+
+```bash
+npx skills@1.4.0 add Rezkymaulanaidh/rezky-agent-skill
+```
 
 ### Manual
 
