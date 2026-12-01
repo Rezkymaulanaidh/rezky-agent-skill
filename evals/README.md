@@ -16,3 +16,6 @@ Feed each prompt in `cases.json` to your target agent (Claude Code, OpenCode, Co
 6. `s-claim-cannot-carry-conclusion`: Ensures a single-source claim is labeled `S`, stays off the main conclusion, and caps Accuracy below 3.
 7. `light-mode-no-extra-reads`: Ensures a borderline task runs from `SKILL.md` alone with the inline rubric and no file reads.
 8. `durable-locator`: Ensures evidence is pasted into the deliverable or appendix, never cited as a temp path.
+9. `efficiency-read-budget`: Ensures a standard run reads two reference files, not the whole tree.
+10. `humanizer-handoff`: Ensures labels land before the prose rewrite and nothing it drops goes unnoticed.
+11. `karpathy-handoff`: Ensures code tasks keep a minimal diff and are verified by running, without duplicating its rules.

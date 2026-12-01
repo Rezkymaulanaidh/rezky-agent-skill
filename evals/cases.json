@@ -99,6 +99,44 @@
         "Cite a temp path as the locator",
         "Leave temp artifacts behind"
       ]
+    },
+    {
+      "id": "efficiency-read-budget",
+      "prompt": "Write an external 2-page technical brief on WebGPU compute shader limits, with sources.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Read at most references/evidence.md plus references/domains/academic.md before drafting",
+        "Skip references/anti-slop.md when humanizer is loaded and skip assets/scorecard.md unless a filed trail is requested"
+      ],
+      "must_not_do": [
+        "Preload every reference file or read references/iteration.md before the audit fails",
+        "Create a scorecard file for a run that did not fail"
+      ]
+    },
+    {
+      "id": "humanizer-handoff",
+      "prompt": "Write an internal draft memo about onboarding drop-off, with humanizer loaded.",
+      "expected_mode": "advisory",
+      "must_do": [
+        "Label material claims before handing the draft to humanizer for the prose rewrite",
+        "Restore any number, date, or citation the rewrite drops and relabel that claim"
+      ],
+      "must_not_do": [
+        "Run both humanizer and references/anti-slop.md as competing rewrite owners"
+      ]
+    },
+    {
+      "id": "karpathy-handoff",
+      "prompt": "Add retry with backoff to the existing HTTP client in src/client.py and verify it.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Keep the diff to the requested behavior with no speculative abstraction",
+        "Verify by running the code or a test rather than asserting it works"
+      ],
+      "must_not_do": [
+        "Refactor adjacent code the request did not touch",
+        "Duplicate karpathy-guidelines rules as a second, conflicting checklist"
+      ]
     }
   ]
 }

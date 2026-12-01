@@ -28,7 +28,7 @@ def make_minimal_repo(tmp: Path) -> Path:
     (repo / "assets").mkdir(parents=True)
     (repo / "LICENSE").write_text(FULL_LICENSE, encoding="utf-8")
     (repo / "README.md").write_text(
-        "Rubric: 0-3 and gate 12/15.\n", encoding="utf-8"
+        "Rubric: 0-3 and gate 12/15. Scorecard: assets/scorecard.md.\n", encoding="utf-8"
     )
     (repo / "assets" / "scorecard.md").write_text(
         "# Scorecard\n0-3\n12/15\n\n## Hard fails (mirror of SKILL.md section 7)\n\n"
@@ -41,7 +41,8 @@ def make_minimal_repo(tmp: Path) -> Path:
         "## 7. Phase 5\n\nScore 0-3, gate 12/15.\n\n"
         "Hard fails, independent of score:\n\n"
         "- Fail one\n- Fail two\n\n"
-        "Hard mode spot-checks three claims.\n",
+        "Hard mode spot-checks three claims.\n\n"
+        "## 9. Composing\n\nHand off to humanizer and karpathy-guidelines.\n",
         encoding="utf-8",
     )
     return repo
@@ -134,6 +135,47 @@ class ValidateTests(unittest.TestCase):
             errors = validate.validate_repo(repo)
             self.assertTrue(any("'Limitations:'" in e for e in errors))
             self.assertTrue(any("'Next check:'" in e for e in errors))
+
+    def test_skill_over_size_budget_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_minimal_repo(Path(tmp))
+            filler = "x" * validate.SKILL_SIZE_LIMIT
+            with (repo / "SKILL.md").open("a", encoding="utf-8") as handle:
+                handle.write(filler)
+            errors = validate.validate_repo(repo)
+            self.assertTrue(any("exceeds the" in e and "budget" in e for e in errors))
+
+    def test_long_description_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_minimal_repo(Path(tmp))
+            long_desc = "d" * (validate.DESCRIPTION_MAX + 1)
+            (repo / "SKILL.md").write_text(
+                f"---\nname: rezky-agent-skill\ndescription: {long_desc}\n---\n\n"
+                "## 7. Phase 5\n\nScore 0-3, gate 12/15.\n\n"
+                "Hard fails, independent of score:\n\n"
+                "- Fail one\n- Fail two\n\n"
+                "Hard mode spot-checks three claims.\n\n"
+                "humanizer karpathy-guidelines\n",
+                encoding="utf-8",
+            )
+            errors = validate.validate_repo(repo)
+            self.assertTrue(any("description is" in e and "budget" in e for e in errors))
+
+    def test_missing_interop_handoff_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_minimal_repo(Path(tmp))
+            text = (repo / "SKILL.md").read_text(encoding="utf-8").replace("humanizer", "x")
+            (repo / "SKILL.md").write_text(text, encoding="utf-8")
+            errors = validate.validate_repo(repo)
+            self.assertTrue(any("'humanizer' handoff" in e for e in errors))
+
+    def test_orphan_reference_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_minimal_repo(Path(tmp))
+            (repo / "references").mkdir()
+            (repo / "references" / "unused.md").write_text("# Unused\n", encoding="utf-8")
+            errors = validate.validate_repo(repo)
+            self.assertTrue(any("orphan reference" in e and "unused.md" in e for e in errors))
 
     def test_invalid_evals_json_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

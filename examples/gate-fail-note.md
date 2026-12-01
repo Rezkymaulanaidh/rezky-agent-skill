@@ -14,7 +14,7 @@ The draft states "FooDB is 3x faster on writes" and cites a DOI-like string that
 |---|---|---|---|
 | Accuracy | 0 | Resolver returned 404 for the DOI; "3x" appears nowhere else | Blocker |
 | Completeness | 2 | Brief criteria 1 to 3 met | Cost not covered |
-| Domain craft | 1 | No baseline or hardware stated | Benchmark rule in `references/verification.md` |
+| Domain craft | 1 | No baseline or hardware stated | Benchmark rule in `references/evidence.md` |
 | Structure | 3 | Headline claims match body | |
 | Traceability | 1 | 1 of 4 numbers has any locator | |
 
@@ -28,7 +28,7 @@ Total 7 / 15. Hard fails triggered: unresolvable citation; number with no source
 
 ## Round 1: fixes
 
-Searching the DOI registry and the publisher found no matching paper. The only remaining source is a vendor blog (S3, one origin). Per `references/research.md` an S3 source cannot end the search, and the claim cannot be labeled S. Fixes: D1 and D2 resolved by cutting "3x" and the citation; D3 resolved by stating that conditions are unknown. The note now recommends a local benchmark instead of asserting a ratio. That is a scope change, so it is disclosed in the contract, not hidden.
+Searching the DOI registry and the publisher found no matching paper. The only remaining source is a vendor blog (S3, one origin). Per `references/evidence.md` an S3 source cannot end the search, and the claim cannot be labeled S. Fixes: D1 and D2 resolved by cutting "3x" and the citation; D3 resolved by stating that conditions are unknown. The note now recommends a local benchmark instead of asserting a ratio. That is a scope change, so it is disclosed in the contract, not hidden.
 
 ## Round 2: re-audit
 

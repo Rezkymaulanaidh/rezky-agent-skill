@@ -10,6 +10,9 @@ from pathlib import Path
 
 REQUIRED = ["SKILL.md", "README.md", "LICENSE"]
 CANONICAL_LICENSE_PREFIX = "MIT License"
+SKILL_SIZE_LIMIT = 10_752
+DESCRIPTION_MAX = 600
+INTEROP_SKILLS = ("humanizer", "karpathy-guidelines")
 LICENSE_PHRASES = (
     "Permission is hereby granted, free of charge",
     "THE SOFTWARE IS PROVIDED \"AS IS\"",
@@ -76,18 +79,18 @@ def check_license(root: Path, errors: list[str]) -> None:
         errors.append("LICENSE: missing a 'Copyright (c) <year> <holder>' line")
 
 
-def check_skill(root: Path, errors: list[str]) -> str | None:
-    """Validate SKILL.md frontmatter and return body text if readable."""
+def check_skill(root: Path, errors: list[str]) -> tuple[str | None, dict[str, str]]:
+    """Validate SKILL.md frontmatter and return (body, metadata) if readable."""
     path = root / "SKILL.md"
     if not path.is_file():
-        return None
+        return None, {}
 
     try:
         block, body = split_frontmatter(path.read_text(encoding="utf-8"))
         meta = parse_frontmatter(block)
     except ValueError as exc:
         errors.append(f"SKILL.md: {exc}")
-        return None
+        return None, {}
 
     name = meta.get("name", "")
     description = meta.get("description", "")
@@ -113,7 +116,7 @@ def check_skill(root: Path, errors: list[str]) -> str | None:
     if not body.strip():
         errors.append("SKILL.md: body is empty")
 
-    return body
+    return body, meta
 
 
 def check_links(root: Path, errors: list[str]) -> None:
@@ -187,6 +190,41 @@ def check_parity(root: Path, skill_body: str | None, errors: list[str]) -> None:
             )
 
 
+def check_efficiency(root: Path, skill_body: str | None, meta: dict[str, str], errors: list[str]) -> None:
+    """Keep the always-loaded parts small and the cross-skill handoff present."""
+    path = root / "SKILL.md"
+    if path.is_file():
+        size = path.stat().st_size
+        if size > SKILL_SIZE_LIMIT:
+            errors.append(
+                f"SKILL.md: {size} bytes exceeds the {SKILL_SIZE_LIMIT}-byte budget; "
+                "move detail into references/ instead of growing the entry point"
+            )
+
+    description = meta.get("description", "")
+    if len(description) > DESCRIPTION_MAX:
+        errors.append(
+            f"SKILL.md: description is {len(description)} characters, budget is {DESCRIPTION_MAX}"
+        )
+
+    if skill_body is None:
+        return
+    for skill in INTEROP_SKILLS:
+        if skill not in skill_body:
+            errors.append(f"SKILL.md: missing the '{skill}' handoff (section 9)")
+
+    index = ""
+    for name in ("SKILL.md", "README.md"):
+        path = root / name
+        if path.is_file():
+            index += path.read_text(encoding="utf-8")
+    for folder in ("references", "assets"):
+        for ref in sorted((root / folder).rglob("*.md")):
+            rel = ref.relative_to(root).as_posix()
+            if rel not in index and ref.name not in index:
+                errors.append(f"{rel}: orphan reference, not named in SKILL.md or README.md")
+
+
 def check_examples(root: Path, errors: list[str]) -> None:
     """Examples must end with the 4-block contract and must not cite temp paths as evidence."""
     for path in sorted((root / "examples").glob("*.md")):
@@ -232,9 +270,10 @@ def validate_repo(root: Path) -> list[str]:
             errors.append(f"missing required file: {name}")
 
     check_license(root, errors)
-    skill_body = check_skill(root, errors)
+    skill_body, skill_meta = check_skill(root, errors)
     check_links(root, errors)
     check_parity(root, skill_body, errors)
+    check_efficiency(root, skill_body, skill_meta, errors)
     check_examples(root, errors)
     check_evals(root, errors)
     return errors

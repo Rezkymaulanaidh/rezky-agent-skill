@@ -76,9 +76,21 @@ Five phases, each with an artifact. Working copies (Brief, Evidence table, Score
 | 2. Research | What do we need, and where? | Evidence table (`assets/evidence-table.md`) |
 | 3. Verify | Is each material claim true, current, supported? | Verification notes with deterministic checks and V/S/A/U labels |
 | 4. Build | What is the craft minimum? | The deliverable |
-| 5. Audit | Does it pass, and what is broken? | Filled scorecard (`assets/scorecard.md`) plus output contract |
+| 5. Audit | Does it pass, and what is broken? | Inline scorecard plus output contract (a filed `assets/scorecard.md` only when requested) |
 
-Load only the active task's references in one batch (`references/research.md`, `references/verification.md`, and one `references/domains/*.md`). `SKILL.md` holds the full workflow and reference map, and `examples/api-migration-note.md` shows an end-to-end worked example.
+Load only the active task's references, at the phase that needs them: `references/evidence.md` plus one `references/domains/*.md` for a standard run, `references/anti-slop.md` only when `humanizer` is absent, `references/iteration.md` only after a failed gate. `SKILL.md` holds the full workflow and reference map, and `examples/api-migration-note.md` shows an end-to-end worked example.
+
+## Composing with other skills
+
+RAS owns evidence, the gate, and the contract. A craft skill owns its craft, and one owner per dimension keeps the two from fighting.
+
+| Skill | Owner of | RAS adds |
+|---|---|---|
+| `humanizer` | The prose rewrite | Labels and locators before the rewrite; restores any claim it drops |
+| `karpathy-guidelines` | Code change discipline: smallest diff, no speculative abstraction | The audit gate on top; the 1/2/3-use rule is identical in both |
+| A taste or design skill | Aesthetic and UX judgement | Claim and hard-fail checks after; taste cannot overrule a hard fail |
+
+When they disagree, the narrower skill wins for its artifact, RAS keeps the gate, and the output contract names the conflict.
 
 ## What counts as done
 
@@ -99,14 +111,13 @@ rezky-agent-skill/
   LICENSE                        # MIT License
   .gitignore                     # local artifacts and agent installs
   .github/workflows/validate.yml # CI: runs validator and unit tests
-  scripts/validate.py            # frontmatter, naming, link, and parity checks
+  scripts/validate.py            # frontmatter, naming, link, parity, budget, and orphan checks
   tests/test_validate.py         # deterministic tests for the validator
   evals/                         # local LLM behavioral evaluation cases
   examples/                      # worked examples: one passing run, one failing gate
   references/
-    research.md                  # source tiers, query ladder, stopping rule
-    verification.md              # checks by claim type + deterministic checks
-    anti-slop.md                 # behavioral prose tests
+    evidence.md                  # source tiers, query ladder, per-type checks, AI failure modes
+    anti-slop.md                 # fallback prose tests when humanizer is absent
     iteration.md                 # defect and progress-bounded fix loop
     domains/
       academic.md                # papers, reports, articles
@@ -124,8 +135,8 @@ rezky-agent-skill/
 - Self-audit is not independent proof. An LLM checking its own prose in the same context shares correlated errors. RAS mitigates this with deterministic tool checks first and verifier subagent delegation where available, but cannot eliminate model error when running single-agent without tools.
 - Process is not substance. RAS produces an inspectable audit trail and surfaces gaps; it does not replace the reader's judgment, so for high-stakes decisions run the `Next check` yourself.
 - Paywalled S1 sources. Never trade a paywalled S1 paper for a low-tier open blog just because it is crawlable; the fallback rule is in SKILL.md section 5.
-- Prompt budget and latency. Loading references adds tokens and tool calls; batch-loading only the needed domain file and keeping `SKILL.md` light-mode capable keeps overhead low.
-- Validation vs live LLM evals. CI runs deterministic structural and parity tests (`scripts/validate.py`, `tests/test_validate.py`) with zero external API keys; behavioral LLM compliance cases live in `evals/` for local runs.
+- Prompt budget and latency. `SKILL.md` is capped at 10.5 KB and its description at 600 characters, both enforced by the validator, so the always-loaded cost cannot creep back. A standard run reads two reference files; the rest load only at the phase that needs them.
+- Validation vs live LLM evals. CI runs deterministic structural, parity, budget, and orphan checks (`scripts/validate.py`, `tests/test_validate.py`) with zero external API keys; behavioral LLM compliance cases live in `evals/` for local runs.
 
 ## Validation
 
@@ -134,7 +145,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-The validator checks the full MIT `LICENSE` text, frontmatter, the skill name and folder match, description length, internal references, cross-file section/rubric parity, example output contracts (no temp-path locators), and eval case structure. CI runs both commands on every push and pull request.
+The validator checks the full MIT `LICENSE` text, frontmatter, the skill name and folder match, description length, internal references, cross-file section/rubric parity, the `SKILL.md` size and description budgets, orphaned reference files, the cross-skill handoff section, example output contracts (no temp-path locators), and eval case structure. CI runs both commands on every push and pull request.
 
 ## Contributing
 
