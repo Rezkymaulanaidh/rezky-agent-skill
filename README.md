@@ -92,6 +92,8 @@ RAS owns evidence, the gate, and the contract. A craft skill owns its craft, and
 
 When they disagree, the narrower skill wins for its artifact, RAS keeps the gate, and the output contract names the conflict.
 
+Three rules are deliberately identical in both places, so no file contradicts another: the 1/2/3-use abstraction rule (RAS section 6, karpathy §2), "a sentence carrying a true specific cannot be slop" (RAS section 6, humanizer §1), and verify by running rather than by reading (RAS section 5, karpathy §4). RAS Phase 1 (audience and success criteria) also supplies the reader that humanizer §26 needs to decide what to leave out.
+
 ## What counts as done
 
 Five dimensions, scored 0-3: accuracy, completeness, domain craft, structure, traceability. The gate requires no zero and at least 12/15. An accuracy score of 3 needs every material claim to be `V`; `S` and `A` claims are allowed only off the main conclusion and must be disclosed.
