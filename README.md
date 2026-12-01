@@ -2,9 +2,9 @@
 
 Formerly Deep Craft Studio.
 
-An agent skill for work that will be judged: research papers, reports, articles, slide decks, spreadsheets, multi-file code, and data analysis. It turns "be thorough" into deterministic checks, independent review hooks, and gates that can fail.
+An agent skill for work that will be judged: research papers, reports, articles, slide decks, spreadsheets, multi-file code, and data analysis. It turns "be thorough" into tool-based checks on the deliverable, second-pass review hooks, and gates that can fail. The repository's own CI adds structural checks on the skill package (`scripts/validate.py`).
 
-RAS follows the Agent Skills format, so one folder works in Claude Code, OpenCode, Codex, and Cursor.
+RAS follows the Agent Skills format (a folder with `SKILL.md`). Claude Code, OpenCode, Codex, and Cursor each read it from the paths in the install table below. Paths were checked against the [OpenCode](https://opencode.ai/docs/skills), [Codex](https://developers.openai.com/codex/skills), and [Cursor](https://cursor.com/docs/skills) docs in December 2026; re-check them if an install does not show up.
 
 ## What it adds
 
@@ -68,7 +68,7 @@ Restart the agent if the skill does not appear.
 
 ## How it runs
 
-Five phases, each with an artifact (stored in temp so project roots stay clean):
+Five phases, each with an artifact. Working copies (Brief, Evidence table, Scorecard) live in temp so project roots stay clean; the deliverable goes where the user asked:
 
 | Phase | Question | Artifact |
 |---|---|---|
@@ -82,7 +82,7 @@ Load only the active task's references in one batch (`references/research.md`, `
 
 ## What counts as done
 
-Five dimensions, scored 0-3: accuracy, completeness, domain craft, structure, traceability. The gate requires no zero and at least 12/15.
+Five dimensions, scored 0-3: accuracy, completeness, domain craft, structure, traceability. The gate requires no zero and at least 12/15. An accuracy score of 3 needs every material claim to be `V`; `S` and `A` claims are allowed only off the main conclusion and must be disclosed.
 
 Eight hard fails block completion regardless of score: an unresolvable citation, a number with no source, an API absent from the claimed version, a missing or mismatched file/line/figure reference, a generated file that will not open (or leftover temp artifacts), an unmet requirement, placeholder text, and a material U claim in hard mode or a hidden limitation.
 
@@ -102,7 +102,7 @@ rezky-agent-skill/
   scripts/validate.py            # frontmatter, naming, link, and parity checks
   tests/test_validate.py         # deterministic tests for the validator
   evals/                         # local LLM behavioral evaluation cases
-  examples/                      # end-to-end worked example
+  examples/                      # worked examples: one passing run, one failing gate
   references/
     research.md                  # source tiers, query ladder, stopping rule
     verification.md              # checks by claim type + deterministic checks
@@ -122,8 +122,8 @@ rezky-agent-skill/
 ## Limits and design tradeoffs
 
 - Self-audit is not independent proof. An LLM checking its own prose in the same context shares correlated errors. RAS mitigates this with deterministic tool checks first and verifier subagent delegation where available, but cannot eliminate model error when running single-agent without tools.
-- Process is not substance. Passing a checklist or filling an evidence table does not guarantee sound judgment; `V` labels and `12/15` scores still require the reader to verify the `Next check` for high-stakes decisions.
-- Paywalled S1 sources. Never trade a paywalled S1 paper for a low-tier open blog just because it is crawlable. Hard mode retains verified metadata and publisher abstracts (`S`, scoped in `Limitations`) or escalates for access.
+- Process is not substance. RAS produces an inspectable audit trail and surfaces gaps; it does not replace the reader's judgment, so for high-stakes decisions run the `Next check` yourself.
+- Paywalled S1 sources. Never trade a paywalled S1 paper for a low-tier open blog just because it is crawlable; the fallback rule is in SKILL.md section 5.
 - Prompt budget and latency. Loading references adds tokens and tool calls; batch-loading only the needed domain file and keeping `SKILL.md` light-mode capable keeps overhead low.
 - Validation vs live LLM evals. CI runs deterministic structural and parity tests (`scripts/validate.py`, `tests/test_validate.py`) with zero external API keys; behavioral LLM compliance cases live in `evals/` for local runs.
 
@@ -134,7 +134,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-The validator checks `LICENSE`, frontmatter, the skill name and folder match, description length, internal references, and cross-file section/rubric parity. CI runs both commands on every push and pull request.
+The validator checks the full MIT `LICENSE` text, frontmatter, the skill name and folder match, description length, internal references, cross-file section/rubric parity, example output contracts (no temp-path locators), and eval case structure. CI runs both commands on every push and pull request.
 
 ## Contributing
 

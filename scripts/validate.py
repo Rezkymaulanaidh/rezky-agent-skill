@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
-"""Validate the skill package: license, frontmatter, naming, links, and cross-file parity."""
+"""Validate the skill package: license, frontmatter, naming, links, parity, examples, and evals."""
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
 
 REQUIRED = ["SKILL.md", "README.md", "LICENSE"]
 CANONICAL_LICENSE_PREFIX = "MIT License"
+LICENSE_PHRASES = (
+    "Permission is hereby granted, free of charge",
+    "THE SOFTWARE IS PROVIDED \"AS IS\"",
+)
+COPYRIGHT_RE = re.compile(r"Copyright \(c\) \d{4}\s+\S")
+CONTRACT_BLOCKS = ("Assumptions:", "Verification:", "Limitations:", "Next check:")
+EVAL_KEYS = {"id", "prompt", "expected_mode", "must_do", "must_not_do"}
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 BACKTICK_PATH_RE = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|yml|yaml))`")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -51,15 +59,21 @@ def parse_frontmatter(block: str) -> dict[str, str]:
 
 
 def check_license(root: Path, errors: list[str]) -> None:
-    """Verify LICENSE begins with the canonical MIT License header."""
+    """Verify LICENSE is a complete MIT text: header, grant, warranty disclaimer, copyright."""
     path = root / "LICENSE"
     if not path.is_file():
         return
-    first_line = path.read_text(encoding="utf-8").splitlines()[0:1]
+    text = path.read_text(encoding="utf-8")
+    first_line = text.splitlines()[0:1]
     if not first_line or first_line[0].strip() != CANONICAL_LICENSE_PREFIX:
         errors.append(
             f"LICENSE: line 1 must start with '{CANONICAL_LICENSE_PREFIX}' for standard SPDX detection"
         )
+    for phrase in LICENSE_PHRASES:
+        if phrase not in text:
+            errors.append(f"LICENSE: missing required MIT text: {phrase!r}")
+    if not COPYRIGHT_RE.search(text):
+        errors.append("LICENSE: missing a 'Copyright (c) <year> <holder>' line")
 
 
 def check_skill(root: Path, errors: list[str]) -> str | None:
@@ -158,7 +172,7 @@ def check_parity(root: Path, skill_body: str | None, errors: list[str]) -> None:
         scorecard_text = scorecard_path.read_text(encoding="utf-8")
         scorecard_fails = len(re.findall(r"^- \[ \] ", scorecard_text, re.MULTILINE))
         hard_fail_block = re.search(
-            r"Hard fails, independent of score.*?\n\n(.*?)\n\nHard mode re-verifies",
+            r"Hard fails, independent of score.*?\n\n(.*?)\n\nHard mode",
             skill_body,
             re.DOTALL,
         )
@@ -173,6 +187,43 @@ def check_parity(root: Path, skill_body: str | None, errors: list[str]) -> None:
             )
 
 
+def check_examples(root: Path, errors: list[str]) -> None:
+    """Examples must end with the 4-block contract and must not cite temp paths as evidence."""
+    for path in sorted((root / "examples").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(root)
+        for block in CONTRACT_BLOCKS:
+            if block not in text:
+                errors.append(f"{rel}: output contract is missing '{block}'")
+        if re.search(r"(?<![\w.])/tmp/|%TEMP%", text):
+            errors.append(f"{rel}: temp path used as a locator; cite a durable one")
+
+
+def check_evals(root: Path, errors: list[str]) -> None:
+    """cases.json must parse, have unique ids and required keys, and match evals/README.md."""
+    path = root / "evals" / "cases.json"
+    if not path.is_file():
+        return
+    try:
+        cases = json.loads(path.read_text(encoding="utf-8")).get("cases", [])
+    except (ValueError, AttributeError) as exc:
+        errors.append(f"evals/cases.json: invalid JSON ({exc})")
+        return
+    ids = [c.get("id") for c in cases if isinstance(c, dict)]
+    if len(ids) != len(cases) or len(set(ids)) != len(ids):
+        errors.append("evals/cases.json: cases must be objects with unique ids")
+    for case in cases:
+        missing = EVAL_KEYS - set(case) if isinstance(case, dict) else EVAL_KEYS
+        if missing:
+            errors.append(f"evals/cases.json: case {case.get('id') if isinstance(case, dict) else case!r} missing {sorted(missing)}")
+    readme = root / "evals" / "README.md"
+    if readme.is_file():
+        listed = readme.read_text(encoding="utf-8")
+        for cid in ids:
+            if cid and f"`{cid}`" not in listed:
+                errors.append(f"evals/README.md: case `{cid}` is not listed")
+
+
 def validate_repo(root: Path) -> list[str]:
     """Run all validation checks against `root` and return any error strings."""
     errors: list[str] = []
@@ -184,6 +235,8 @@ def validate_repo(root: Path) -> list[str]:
     skill_body = check_skill(root, errors)
     check_links(root, errors)
     check_parity(root, skill_body, errors)
+    check_examples(root, errors)
+    check_evals(root, errors)
     return errors
 
 
@@ -196,7 +249,7 @@ def main() -> int:
         return 1
 
     print(
-        f"ok: {root.name} passed license, frontmatter, naming, link, and parity checks"
+        f"ok: {root.name} passed license, frontmatter, naming, link, parity, example, and eval checks"
     )
     return 0
 

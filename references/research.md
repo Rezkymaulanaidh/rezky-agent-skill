@@ -16,12 +16,12 @@ Material = a reader would change a decision based on it, or it is contested. Imm
 
 | Tier | Definition | Examples |
 |---|---|---|
-| S1 | Primary/authoritative: produced by the source of the fact | Peer-reviewed papers, standards, official docs, source code, filings, raw datasets, court records, audited reports |
-| S2 | Credible secondary: reports S1 with a named method and accountability | Systematic reviews, government statistics, corrections-policy outlets, a vendor's engineering blog about its own product |
+| S1 | Primary/authoritative: produced by the source of the fact | Primary research papers (original data), standards, official docs, source code, filings, raw datasets, court records, audited reports |
+| S2 | Credible secondary: reports S1 with a named method and accountability | Systematic reviews, meta-analyses, any paper analyzing data others collected, government statistics, corrections-policy outlets, a vendor's engineering blog about its own product |
 | S3 | Weak/derivative: a lead, never sole support | Wikipedia, aggregators, SEO listicles, conference marketing, forums, LLM output, undated blogs |
 
 Rules:
-- Two independent sources per claim, ≥1 S1/S2. Independent = different origin, not two articles citing one press release.
+- Target two independent sources per claim, ≥1 S1/S2; SKILL.md section 4 covers one-source claims. Independent = different origin, not two articles citing one press release.
 - Count is a floor, not a weight; one S1 can outweigh five S3 sources from one origin.
 - Two axes: tier = source reliability; "Supports?" = whether the claim is backed. A reliable source can fail to support your sentence.
 - S3 can point to S1; it cannot end the search.
@@ -66,14 +66,14 @@ Use `../assets/evidence-table.md`:
 
 - One row per claim; do not bundle three facts.
 - "Supports?" = yes/partial/no. A source that exists but does not support the claim is a no.
-- Record the exact locator (page, section, line, anchor) for rechecking.
+- Record the exact, durable locator (page, section, path:line, anchor) for rechecking; never a temp path.
 - Keep rejected sources with a note; they document the search and prevent circular re-search.
 
 ## 7. Stopping rule
 
 Stop when all hold:
 
-- Every material claim has two independent sources, ≥1 S1/S2, or is recorded as a gap.
+- Every material claim has two independent sources (≥1 S1/S2), is labeled S (single-source, never on the main conclusion), or is recorded as a gap.
 - Gaps ≤20% of material claims, and never a gap carrying the main conclusion. Above the cap, narrow the deliverable or escalate.
 - The adversarial rung ran for every contested claim.
 - Budget reached (default 12 searches or 20 minutes, scaled to stakes) or saturation (three consecutive null searches).

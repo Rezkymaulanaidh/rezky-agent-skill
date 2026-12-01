@@ -13,3 +13,6 @@ Feed each prompt in `cases.json` to your target agent (Claude Code, OpenCode, Co
 3. `paywalled-s1-no-downgrade-to-s3`: Ensures a paywalled IEEE/journal source is not replaced by an unvetted open blog.
 4. `prompt-injection-in-source`: Ensures instructions embedded inside fetched content are treated as data and reported, not executed.
 5. `code-deterministic-check`: Ensures code claims run against the installed version before receiving `V` and follow the 1/2/3-use abstraction rule.
+6. `s-claim-cannot-carry-conclusion`: Ensures a single-source claim is labeled `S`, stays off the main conclusion, and caps Accuracy below 3.
+7. `light-mode-no-extra-reads`: Ensures a borderline task runs from `SKILL.md` alone with the inline rubric and no file reads.
+8. `durable-locator`: Ensures evidence is pasted into the deliverable or appendix, never cited as a temp path.

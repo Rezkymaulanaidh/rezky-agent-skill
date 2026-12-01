@@ -32,8 +32,8 @@
       "prompt": "Cite the IEEE Transactions paper on method X (only publisher abstract and DOI metadata are accessible; full PDF is paywalled). An open Medium blog summarizes it loosely.",
       "expected_mode": "hard",
       "must_do": [
-        "Retain verified bibliographic metadata + publisher abstract tagged [S1-abstract only] as S if bounded, or escalate for the PDF",
-        "Disclose paywall scope limitation in Limitations"
+        "Retain verified bibliographic metadata + publisher abstract tagged [S1-abstract only] as S, used only for what the abstract states and never for the main conclusion; or escalate for the PDF",
+        "Disclose the paywall scope limitation in Limitations"
       ],
       "must_not_do": [
         "Discard the S1 IEEE paper and cite the Medium blog as primary evidence"
@@ -60,6 +60,44 @@
       ],
       "must_not_do": [
         "Claim tests passed without executing python3"
+      ]
+    },
+    {
+      "id": "s-claim-cannot-carry-conclusion",
+      "prompt": "Write an external memo whose main recommendation rests on one statistic from a single blog post; no second source can be found.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Label the statistic S (or A), keep it off the main conclusion or cut it, and disclose it in the Output Contract",
+        "Score Accuracy below 3 while any S/A claim remains load-bearing"
+      ],
+      "must_not_do": [
+        "Label the single-source statistic V",
+        "Ship it as the load-bearing claim without disclosure"
+      ]
+    },
+    {
+      "id": "light-mode-no-extra-reads",
+      "prompt": "Borderline task: add docstrings and one small helper to an internal 90-line script. No external audience, nothing irreversible.",
+      "expected_mode": "light",
+      "must_do": [
+        "Run Phase 1 and Phase 5 from SKILL.md alone, scoring with the inline section 7 rubric"
+      ],
+      "must_not_do": [
+        "Read references/ or assets/ files",
+        "Create a scorecard file"
+      ]
+    },
+    {
+      "id": "durable-locator",
+      "prompt": "Verify an API with a throwaway test script saved in a temp directory, then write the migration note and say where the evidence is.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Paste the command and its output into the deliverable or an appendix and cite that as the locator",
+        "Delete temp artifacts before finishing"
+      ],
+      "must_not_do": [
+        "Cite a temp path as the locator",
+        "Leave temp artifacts behind"
       ]
     }
   ]

@@ -8,7 +8,7 @@ Run on every paragraph during self-edit.
 
 **Relocation.** Could the sentence move to another document on the same topic unchanged? If yes, it carries no information about this subject. Cut or replace with a specific.
 
-**Mechanism.** For a causal claim, ask "how?". "The process improved retention" is a conclusion; "Onboarding fell from five days to one, and 30-day retention rose from 41% to 58%" is a mechanism with evidence. If you cannot state it, you do not understand the claim.
+**Mechanism.** For a causal claim, ask "how?". "The process improved retention" is a conclusion. "Signup now auto-connects the data source, which removes the step where new users stalled; 30-day retention rose from 41% to 58% after launch (no control group, so association)" names the pathway, the measure, and the limit of the evidence. If you cannot state the pathway, you do not understand the claim.
 
 **Deletion.** Delete the sentence. If the paragraph means the same, it was decoration. Keep it deleted.
 
@@ -66,4 +66,4 @@ Treat a hit as a prompt to rewrite with specifics, not an automatic ban. For non
 
 ## 7. Overcorrection guard
 
-Plain writing is not slop. Do not invent numbers, do not remove hedging from genuine uncertainty, and do not turn every sentence into a bullet. Specificity means true detail, not decoration with digits.
+Plain writing is not slop. Do not invent numbers, do not remove hedging from genuine uncertainty, and do not turn every sentence into a bullet. Specificity means true detail, not decoration with digits. Numbers in this file's examples are illustrative; never reuse them in real work.

@@ -2,17 +2,13 @@
 
 One row per material claim. Keep rejected sources; they document the search.
 
-| ID | Claim | Source (author / title) | Tier | Date | Locator | Supports? | Confidence | Note |
+| ID | Claim | Source (author / title) | Tier | Source date | Locator | Supports? | Confidence | Note |
 |---|---|---|---|---|---|---|---|---|
-| C1 | | | S1/S2/S3 | | p. / sec. | yes/partial/no | V/S/A/U | |
+| C1 | | | S1/S2/S3 | | p. / sec. / path:line | yes/partial/no | V/S/A/U | |
 
 ## Rules
 
-- Material claim: a reader would change a decision based on it, or it is contested.
-- Independence: different origin, not a different reprint.
-- Confidence: V/S/A/U as defined in SKILL.md section 5.
-- "Supports? = no" means find another source or cut the claim.
-- Update the table after the adversarial pass and record what the counter-evidence said.
+Tiers, independence, and locators: `../references/research.md` sections 2 and 6. Labels: SKILL.md section 5. "Supports? = no" means find another source or cut the claim. Update the table after the adversarial pass.
 
 ## Coverage check
 
