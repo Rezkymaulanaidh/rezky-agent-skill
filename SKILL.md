@@ -23,19 +23,19 @@ Run RAS when **at least two** hold:
 - The artifact is expensive to reverse: published, sent, deployed, graded.
 - Scope spans multiple files, >100 lines of non-mechanical output, or multi-step synthesis.
 
-**Exclusions override the gate.** Skip quick answers, single-line edits, formatting-only changes, lookups, brainstorming, and mechanical refactors with a passing test suite, even with two boxes ticked. Borderline: light mode, Phase 1 and Phase 5 from this file alone with the section 7 rubric inline. No reference reads, no files written.
+**Exclusions override the gate.** Skip quick answers, single-line edits, formatting-only changes, lookups, brainstorming, and mechanical refactors with a passing test suite, even with two boxes ticked.
 
-**Strictness**, fixed before work starts. **Hard**: external audience, graded/published/deployed, legal/financial/medical/security-critical, irreversible, or the user says "final". If the gate fails you cannot declare done; run the fix loop and report residual defects. **Advisory**: internal draft, exploration, or the user says "draft", "quick", "explore", "advisory". Score and disclose, the user decides. An unreachable user plus an external-facing deliverable: default to Hard and disclose it.
+**Run mode**, fixed before work starts, first match wins: an exclusion applies → **Skip**. A Hard signal (graded, published, deployed, legal/financial/medical/security-critical, irreversible, the user says "final", or an external deliverable with an unreachable user) → **Hard**: a failed section 7 gate blocks completion, so run the fix loop and report residual defects. Internal draft, exploration, or the user says "draft", "quick", "explore", "advisory" → **Advisory**: score and disclose, the user decides. Two or more boxes → **Hard**. Otherwise (one box, or two the request supports either way) → **Light**: Phase 1 and Phase 5 from this file alone, section 7 rubric inline, no reads, no files written. Hard signals outrank Advisory.
 
 ## 2. The loop
 
 Scope (brief) → Research (evidence table) → Verify (V/S/A/U with locators) → Build (deliverable) → Audit (inline scorecard plus contract). Each phase is a section below; skipping one is a decision you state.
 
-**Read budget.** Light mode reads nothing. Standard reads two: `references/evidence.md` plus the matching `references/domains/*.md`. Add `references/anti-slop.md` only when `humanizer` is absent, `assets/scorecard.md` only for a filed trail, `references/iteration.md` only if the gate fails. Load at the phase that needs it.
+**Read budget.** Hard and Advisory read two: `references/evidence.md` plus the matching `references/domains/*.md`. Add `references/anti-slop.md` only when `humanizer` is absent, `assets/scorecard.md` only for a filed trail, `references/iteration.md` only if the gate fails. Load at the phase that needs it.
 
 **Scratch work** (brief, evidence table, scorecard) goes in a system temp directory (`/tmp/ras-*`, `%TEMP%\ras-*`) and is deleted before finishing. Locators outlive it: repo path and line, URL, DOI, or a pasted command with output. Never cite a temp path.
 
-Present the deliverable plus the four-line contract unless the user asks for the trail. Calibration: `examples/api-migration-note.md` (a passing run), `examples/gate-fail-note.md` (a failing gate and the fix loop).
+Present the deliverable and the four-block contract unless the user asks for the trail. Calibration: `examples/` holds a passing run and a failing gate with its fix loop.
 
 ## 3. Phase 1 - Scope
 
@@ -43,7 +43,7 @@ Brief before searching or drafting: audience and what they will do with it; succ
 
 ## 4. Phase 2 - Research
 
-Read `references/evidence.md` before the first search. Minimum output is the evidence table: one row per material claim with source, tier, date, and whether it supports the claim.
+Read `references/evidence.md` before the first search. Minimum output is the evidence table: one row per material claim (a reader would change a decision on it, or it is contested) with source, tier, date, and whether it supports the claim.
 
 - Primary before commentary.
 - Two independent sources per material claim, at least one S1/S2. One source: label **S**, disclose it, keep it off the main conclusion. None: **U** or cut.
@@ -62,7 +62,7 @@ Unverifiable claims get a label, not a confident sentence:
 - **A** assumption: a stated inference, not evidence.
 - **U** unverified: Hard mode cannot ship it and escalates to a reachable user. Advisory ships it only if the contract names it.
 
-**Paywall fallback**, stated once here. An S1 source is paywalled and the user is unreachable: keep the verified citation metadata and publisher abstract, tag it `[S1-abstract only]`, label it **S**, use it only for what the abstract says and never for the main conclusion. Say so in Limitations. If the claim needs the full text, cut it or downgrade to **A**. Never swap in an S3 blog.
+**Paywall fallback.** A paywalled S1 with an unreachable user cannot carry the main conclusion. Procedure: `references/evidence.md` section 13.
 
 ## 6. Phase 4 - Build
 
@@ -75,6 +75,8 @@ Read the domain module before drafting; it defines the craft minimum.
 | Spreadsheets | `references/domains/spreadsheet.md` | Inputs, formulas, and outputs separated; every total traceable to cells. |
 | Code | `references/domains/code.md` | Runs from a clean checkout; failure paths handled; no speculative abstraction. |
 | Data analysis | `references/domains/analysis.md` | Provenance, method, and uncertainty stated before conclusions. |
+| Security | `references/domains/security.md` | Scope and version stated; each finding reproduced; severity has a stated basis. |
+| Legal, medical, financial | `references/domains/regulated.md` | Primary source, jurisdiction or population, and date for every rule, dose, and rate. |
 
 Prose gets four tests per paragraph: relocation (could the sentence sit in any document on this topic?), mechanism (can you name the causal path?), deletion (does the paragraph survive without it?), number (does every comparative adjective carry a figure, a range, or "unquantified" and why). Worked fixes: `references/anti-slop.md`. If `humanizer` is loaded, it owns the rewrite.
 
@@ -82,15 +84,17 @@ Prose gets four tests per paragraph: relocation (could the sentence sit in any d
 
 Delegate to a fresh verifier subagent when the runtime has one: give it the brief, the deliverable, and the raw sources, never your notes. Otherwise run the deterministic checks yourself and re-read raw output instead of grading from memory. A second pass cuts bias; it is not independent proof.
 
-Five dimensions, 0-3 each. This table is canonical:
+Five dimensions, 0-3 each:
 
 | Dimension | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| Accuracy | Wrong or unsupported material claim | Major gaps, or an S/A claim carries the conclusion | Most claims **V**; S/A bounded and disclosed | All **V** with tool output; S/A non-load-bearing |
+| Accuracy | Wrong or unsupported material claim | An S/A claim carries the main conclusion, or major gaps | Material claims **V** except bounded, disclosed S/A off the main conclusion | Every material claim **V** with tool output |
 | Completeness | Stated requirement missing | Core met; depth or edge cases gap | All stated requirements met | All met, edge cases handled, exclusions stated |
 | Domain craft | Below module minimum | Format met; substance or failure paths weak | Meets the module baseline | Baseline exceeded with evidence |
 | Structure | Argument unreadable | Followable; weak transitions | Clear sequence and transitions | Every section advances it; zero filler |
 | Traceability | Claims unchecked | Some locators, inconsistent | Most claims traceable | Every claim mapped to a locator or the contract |
+
+Assumptions about the request itself belong in the contract and do not cap Accuracy.
 
 Gate: no dimension scores `0`, total at least `12/15`, zero hard fails.
 
@@ -111,7 +115,7 @@ Gate fails: run `references/iteration.md`. Blockers first, at most three rounds,
 
 ## 8. Output contract
 
-End every deliverable with four short blocks:
+End every deliverable with the four-block contract:
 
 ```text
 Assumptions: what was inferred, and what would change if wrong.
@@ -126,8 +130,8 @@ Label only material claims inline; labelling every sentence is noise.
 
 One owner per dimension. RAS owns evidence, the gate, and the contract; a craft skill owns its craft.
 
-- `humanizer` owns the prose rewrite. Hand it the draft after the facts are labelled; `references/anti-slop.md` is the fallback when it is absent. Shared principle: a sentence carrying a true specific cannot be slop.
-- `karpathy-guidelines` owns code change discipline: smallest diff, no speculative abstraction, verify by running. RAS adds the audit gate on top; the 1/2/3-use rule is identical in both.
+- `humanizer` owns the prose rewrite. Hand it the draft after the facts are labelled; `references/anti-slop.md` is the fallback when it is absent. If its rewrite drops a number, date, citation, or ranking, restore it and relabel the claim.
+- `karpathy-guidelines` owns code change discipline: smallest diff, no speculative abstraction, verify by running. RAS adds the audit gate on top.
 - A taste or design skill owns aesthetic and UX judgement. RAS treats its output as the draft, then checks claims and hard fails. Taste cannot overrule a hard fail.
 
-Disagreement: the narrower skill wins for its artifact, RAS keeps the gate, and the contract names the conflict.
+Disagreement: the narrower skill wins for its artifact, RAS keeps the gate, and the contract names the conflict. A handoff is verified, not trusted: rerun the deterministic checks after it returns.

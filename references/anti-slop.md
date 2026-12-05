@@ -12,7 +12,7 @@ Run on every paragraph during self-edit.
 
 **Mechanism.** For a causal claim, ask "how?". "The process improved retention" is a conclusion. "Signup now auto-connects the data source, which removes the step where new users stalled; 30-day retention rose from 41% to 58% after launch (no control group, so association)" names the pathway, the measure, and the limit of the evidence. If you cannot state the pathway, you do not understand the claim.
 
-**Deletion.** Delete the sentence. If the paragraph means the same, it was decoration. Keep it deleted.
+**Deletion.** Delete the sentence. If the paragraph means the same and no transition, emphasis, or reader guidance is lost, it was decoration. Keep it deleted.
 
 **Number.** Any comparative or quantitative adjective ("significant", "substantial", "rapid", "many") needs a number, a range, or a named comparison. If none exists, write "unquantified" and say why.
 
@@ -46,7 +46,3 @@ These reappear with new vocabulary, so a blacklist misses them.
 ## 4. Overcorrection guard
 
 Plain writing is not slop. Do not invent numbers, do not remove hedging from genuine uncertainty, and do not turn every sentence into a bullet. Specificity means true detail, not decoration with digits. Numbers in this file's examples are illustrative; never reuse them in real work.
-
-## 5. Handoff to humanizer
-
-Give it the draft after Phase 3, so every material claim already carries a label and a locator. Facts that change between drafts waste its pass. When its rewrite drops a number, date, citation, or ranking, restore it and relabel the claim: a lost claim is a defect, not a style choice.

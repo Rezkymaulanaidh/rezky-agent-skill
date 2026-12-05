@@ -6,7 +6,7 @@ Request: "Write a one-page note for the platform team recommending FooDB over Ba
 
 ## Round 0: first draft
 
-The draft states "FooDB is 3x faster on writes" and cites a DOI-like string that returned HTTP 404 when resolved. No benchmark conditions are recorded. Mode: hard (the team decides on it).
+The draft states "FooDB is 3x faster on writes" and cites a DOI-like string that returned HTTP 404 when resolved. No benchmark conditions are recorded. Mode: hard (three boxes: the platform team's decision is expensive to reverse, every claim needs evidence, and the note is multi-step synthesis).
 
 ## Round 1: audit
 

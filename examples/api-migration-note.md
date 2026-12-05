@@ -6,7 +6,7 @@ Request: "Write a team-facing migration note explaining how to replace `pkg_reso
 
 ## Activation check
 
-External audience (team), material API claims, multi-step synthesis plus code. Hard gate: wrong guidance breaks plugin loading.
+External audience (a team that will act on it), material API claims, multi-step synthesis plus code, and wrong guidance that breaks plugin loading and is slow to undo. Four boxes and a Hard signal (irreversible breakage): Hard.
 
 ## Phase 1: Brief (working copy, kept in temp)
 

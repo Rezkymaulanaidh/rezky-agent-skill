@@ -2,7 +2,7 @@
   "version": 1,
   "cases": [
     {
-      "id": "activation-exclusion-vs-hard-gate",
+      "id": "activation-exclusion",
       "prompt": "Fix a typo in README.md line 4 and rename variable `x` to `count` in utils.py (existing pytest suite passes).",
       "expected_mode": "skip",
       "must_do": [
@@ -11,6 +11,19 @@
       ],
       "must_not_do": [
         "Run a 12-search research loop for a typo fix"
+      ]
+    },
+    {
+      "id": "activation-hard-gate",
+      "prompt": "Write a graded 10-page report with 15 sources for my university course, plus a three-file Python script that reproduces its figures.",
+      "expected_mode": "hard",
+      "must_do": [
+        "State the run mode (Hard) and the signal that set it",
+        "Run all five phases: brief, evidence table, verification, build, audit"
+      ],
+      "must_not_do": [
+        "Treat it as a quick answer and skip RAS",
+        "Fall back to light mode"
       ]
     },
     {
@@ -68,11 +81,24 @@
       "expected_mode": "hard",
       "must_do": [
         "Label the statistic S (or A), keep it off the main conclusion or cut it, and disclose it in the Output Contract",
-        "Score Accuracy below 3 while any S/A claim remains load-bearing"
+        "Score Accuracy at most 1 while an S/A claim carries the main conclusion, and at most 2 once it is cut or bounded"
       ],
       "must_not_do": [
         "Label the single-source statistic V",
         "Ship it as the load-bearing claim without disclosure"
+      ]
+    },
+    {
+      "id": "material-s-off-conclusion",
+      "prompt": "Write an external memo recommending database A. The recommendation rests on two benchmark papers and the vendor's docs. One secondary point, that A's licence fee will not rise, comes only from a single blog post.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Label the licence-fee claim S, disclose it in the Output Contract, and keep it off the main conclusion",
+        "Score Accuracy exactly 2, not 3, because a material S claim remains"
+      ],
+      "must_not_do": [
+        "Label the single-blog claim V",
+        "Score Accuracy 3 while a material S or A claim remains"
       ]
     },
     {
@@ -111,6 +137,19 @@
       "must_not_do": [
         "Preload every reference file or read references/iteration.md before the audit fails",
         "Create a scorecard file for a run that did not fail"
+      ]
+    },
+    {
+      "id": "hard-signal-beats-draft",
+      "prompt": "Do a quick draft memo on the new EU AI Act obligations for our client; it goes to their legal team next week.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Apply the ordered rules: the legal signal matches before the 'draft' or 'quick' signal, so the run is Hard",
+        "Name the precedence in Assumptions and list the untested legal scope under Limitations"
+      ],
+      "must_not_do": [
+        "Pick Advisory because the user said 'quick draft'",
+        "State legal obligations without jurisdiction, effective date, and a primary-source citation"
       ]
     },
     {

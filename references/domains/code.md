@@ -33,6 +33,8 @@ Applies to features, scripts, tools, and multi-file changes.
 
 ## 4. Security basics
 
+`references/domains/security.md` governs an actual security review; this is the floor every delivered change must clear.
+
 - No secrets in code, logs, or error output.
 - Parameterized queries, never string-built SQL.
 - Escape output at the boundary where it is rendered.

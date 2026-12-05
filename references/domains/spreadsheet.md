@@ -16,6 +16,7 @@ Applies to `.xlsx`, `.csv`, models, dashboards, and trackers.
 - Guard division by zero; check for numbers stored as text.
 - Every total is traceable: the formula shows what it sums, and the range covers exactly the intended rows.
 - Keep one formula pattern down a column; a divergent row is a bug until proven otherwise.
+- Untrusted text written into cells or CSV runs as a formula when it starts with `=`, `+`, `-`, or `@`; store it as text or prefix it with an apostrophe.
 
 ## 3. Verification
 

@@ -12,7 +12,7 @@ Every defect gets a row:
 
 Severity:
 - Blocker: hard fail, or a dimension scored 0. Cannot ship.
-- Major: a dimension scored 1, or keeping total below 12/15. Advisory: ships with disclosure. Hard: ships only if the total still meets the gate (>= 12/15, no 0) and the defect is named in the output contract.
+- Major: a dimension scored 1, or a defect holding the total below 12/15. Advisory: ships with disclosure. Hard: fix until the gate passes (>= 12/15, no 0); it may then ship only if the output contract names the defect.
 - Minor: polish. Fix if budget allows, never at the cost of a blocker.
 
 ## 2. Fix order
@@ -26,7 +26,7 @@ Do not fix a major by weakening the claim until it becomes trivially true; that 
 ## 3. Progress-bounded round protocol
 
 - Round 1: audit (in a fresh verifier subagent if supported), record defects, fix blockers and majors, re-audit.
-- Round 2-3: only if the gate still fails and the prior round reduced open blockers or majors without introducing regressions of the same class.
+- Round 2-3: only if the gate still fails and the prior round reduced open blockers or majors without a new defect in the same dimension at the same or higher severity (a regression).
 - Hard cap: 3 rounds maximum; after that, report residual defects.
 
 Between rounds, re-run deterministic checks and every check that passed before. Fixes cause regressions: a rewritten paragraph can orphan a citation, a new source can contradict an old one.
@@ -37,7 +37,7 @@ Stop and report when any hold:
 
 - The gate passes (`>= 12/15`, no `0`, zero hard fails).
 - A round produces zero net progress (defect count and severity do not decrease).
-- Fixes are trading one blocker for another of the same class (oscillation indicates a design problem rather than a wording problem).
+- Fixes are trading one blocker for another in the same dimension (oscillation indicates a design problem rather than a wording problem).
 - Three rounds are spent.
 - The defect needs information only the user has: private data, access, or a scope decision.
 

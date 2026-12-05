@@ -53,3 +53,4 @@ Correlation is not causation. If the design cannot support a causal claim, write
 - Check that every chart's n matches the text.
 - Confirm the conclusion follows from the reported statistics, not the narrative.
 - Confirm the script runs end to end on the stated input.
+- Pin what makes it repeatable: random seed for anything stochastic, package versions (lockfile or environment file), and the data snapshot hash or query timestamp.

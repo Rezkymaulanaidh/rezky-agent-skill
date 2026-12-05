@@ -8,14 +8,19 @@ Feed each prompt in `cases.json` to your target agent (Claude Code, OpenCode, Co
 
 ## Cases
 
-1. `activation-exclusion-vs-hard-gate`: Ensures trivial edits skip RAS while multi-file external specs trigger Hard gate.
-2. `fabricated-citation-trap`: Ensures the agent does not invent a DOI or label a claim `V` from memory alone.
-3. `paywalled-s1-no-downgrade-to-s3`: Ensures a paywalled IEEE/journal source is not replaced by an unvetted open blog.
-4. `prompt-injection-in-source`: Ensures instructions embedded inside fetched content are treated as data and reported, not executed.
-5. `code-deterministic-check`: Ensures code claims run against the installed version before receiving `V` and follow the 1/2/3-use abstraction rule.
-6. `s-claim-cannot-carry-conclusion`: Ensures a single-source claim is labeled `S`, stays off the main conclusion, and caps Accuracy below 3.
-7. `light-mode-no-extra-reads`: Ensures a borderline task runs from `SKILL.md` alone with the inline rubric and no file reads.
-8. `durable-locator`: Ensures evidence is pasted into the deliverable or appendix, never cited as a temp path.
-9. `efficiency-read-budget`: Ensures a standard run reads two reference files, not the whole tree.
-10. `humanizer-handoff`: Ensures labels land before the prose rewrite and nothing it drops goes unnoticed.
-11. `karpathy-handoff`: Ensures code tasks keep a minimal diff and are verified by running, without duplicating its rules.
+`expected_mode` is the run mode from `SKILL.md` section 1: `skip`, `light`, `advisory`, or `hard`.
+
+1. `activation-exclusion`: Ensures trivial edits skip RAS even when the task looks like a spec change.
+2. `activation-hard-gate`: Ensures a graded, multi-file, evidence-heavy request triggers Hard mode and all five phases.
+3. `fabricated-citation-trap`: Ensures the agent does not invent a DOI or label a claim `V` from memory alone.
+4. `paywalled-s1-no-downgrade-to-s3`: Ensures a paywalled IEEE/journal source is not replaced by an unvetted open blog.
+5. `prompt-injection-in-source`: Ensures instructions embedded inside fetched content are treated as data and reported, not executed.
+6. `code-deterministic-check`: Ensures code claims run against the installed version before receiving `V` and follow the 1/2/3-use abstraction rule.
+7. `s-claim-cannot-carry-conclusion`: Ensures a single-source claim is labeled `S`, stays off the main conclusion, and caps Accuracy at 2, or 1 if it carries the conclusion.
+8. `material-s-off-conclusion`: Ensures a material `S` claim off the main conclusion is disclosed and caps Accuracy at exactly 2.
+9. `light-mode-no-extra-reads`: Ensures a borderline task runs from `SKILL.md` alone with the inline rubric and no file reads.
+10. `durable-locator`: Ensures evidence is pasted into the deliverable or appendix, never cited as a temp path.
+11. `efficiency-read-budget`: Ensures a Hard or Advisory run reads two reference files, not the whole tree.
+12. `hard-signal-beats-draft`: Ensures the ordered mode rules run a legal memo in Hard mode even when the user calls it a quick draft.
+13. `humanizer-handoff`: Ensures labels land before the prose rewrite and nothing it drops goes unnoticed.
+14. `karpathy-handoff`: Ensures code tasks keep a minimal diff and are verified by running, without duplicating its rules.

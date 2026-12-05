@@ -3,7 +3,7 @@
 Fill during Phase 5 (in a fresh verifier subagent when supported, or after running deterministic checks and re-reading raw sources fresh). Every score needs a durable locator (page, slide, path:line, or command output); a score without evidence is invalid. Score one dimension across the whole artifact before moving to the next; item-by-item scoring inflates the halo effect.
 
 Task:
-Mode: hard / advisory
+Mode: hard / advisory (light mode scores inline, no file)
 Verifier: subagent / single-agent-clean-reread
 Date:
 
@@ -24,16 +24,16 @@ Date:
 Total: __ / 15
 Gate: no zero, total >= 12/15, and zero hard fails. Pass / Fail
 
-## Hard fails (mirror of SKILL.md section 7; SKILL.md wins if they differ)
+## Hard fails (identical to SKILL.md section 7; the validator enforces it)
 
-- [ ] Unresolvable citation, or a citation that does not support the claim
+- [ ] Unresolvable citation, or one that does not support the claim
 - [ ] Number with no source, or a source that does not support it
 - [ ] API, function, or flag absent from the claimed version
 - [ ] Missing or mismatched file, line, or figure reference
-- [ ] Generated file will not open, or temporary artifacts remain
+- [ ] Generated file that will not open, or leftover temp artifacts
 - [ ] Explicit user requirement unmet
 - [ ] Placeholder, TODO, or lorem ipsum in the deliverable
-- [ ] Material U claim in hard mode, or a known limitation hidden from the reader
+- [ ] Material U claim in hard mode, or a hidden known limitation
 
 Any checked box is a fail, regardless of total.
 

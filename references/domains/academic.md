@@ -28,7 +28,7 @@ Adapt to the required template; the jobs stay, the headings change.
 
 ## 3. Citations
 
-- Follow the required style exactly (APA 7, IEEE, Chicago, or institutional). Unspecified: APA 7 for social sciences, IEEE for engineering.
+- Follow the required style exactly (APA 7, IEEE, Chicago, or institutional). Unspecified: APA 7 for social sciences, IEEE for engineering, MLA 9 for literature and languages, Chicago notes-bibliography for history, Bluebook for law, Vancouver for medicine; state the assumption.
 - Every in-text citation has a reference entry, and every entry is cited. Check both directions.
 - Cite the version you read; preprint and published version can differ.
 - Never invent page numbers, volume numbers, or DOIs. A missing field beats a fabricated one.
