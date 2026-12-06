@@ -1,3 +1,5 @@
+<meta name="google-site-verification" content="dmNA2RnVaGzkrGx5AFo-eMTcRpkwnyXmX1HYhjG_oIs" />
+
 # Rezky Agent Skill (RAS)
 
 An agent skill (formerly Deep Craft Studio) for work that will be judged: research papers, reports, articles, slide decks, spreadsheets, multi-file code, and data analysis. It turns "be thorough" into tool-based checks on the deliverable, second-pass review hooks, and gates that can fail. The repository's own CI adds structural checks on the skill package (`scripts/validate.py`).
