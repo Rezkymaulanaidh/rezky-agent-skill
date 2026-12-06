@@ -21,11 +21,11 @@ External audience (a team that will act on it), material API claims, multi-step 
 
 Code exception applies: primary docs for the version in use plus an observed run. Locators point to the appendix below, so they survive deleting the temp copies.
 
-| ID | Claim | Source | Tier | Source date | Locator | Supports? | Confidence |
-|---|---|---|---|---|---|---|---|
-| C1 | In 3.12, `setuptools` is not pre-installed in `venv` environments, so `pkg_resources` is unavailable there until `setuptools` is installed | Python 3.12 What's New (gh-95299 entry) | S1 | 2023-10-02 | docs.python.org/3.12/whatsnew/3.12.html; Appendix A1 | yes | V |
-| C2 | `entry_points()` always returns an `EntryPoints` object in 3.12; indexing it by group name fails | `importlib.metadata` docs, versionchanged 3.12 | S1 | 2023-10-02 | docs.python.org/3.12/library/importlib.metadata.html; Appendix A2 | yes | V |
-| C3 | `ep.load()` can raise `AttributeError`, `ModuleNotFoundError`, or any exception from the target module's top-level code | Observed run (docs describe `load()` only as resolving the value) | S1 | 2026-12-01 | Appendix A3 | yes | V |
+| ID | Claim | Source | Tier | Source date | Locator | Supports? | Confidence | Note |
+|---|---|---|---|---|---|---|---|---|
+| C1 | In 3.12, `setuptools` is not pre-installed in `venv` environments, so `pkg_resources` is unavailable there until `setuptools` is installed | Python 3.12 What's New (gh-95299 entry) | S1 | 2023-10-02 | docs.python.org/3.12/whatsnew/3.12.html; Appendix A1 | yes | V | Tested in a fresh 3.12 venv, not the system interpreter |
+| C2 | `entry_points()` always returns an `EntryPoints` object in 3.12; indexing it by group name fails | `importlib.metadata` docs, versionchanged 3.12 | S1 | 2023-10-02 | docs.python.org/3.12/library/importlib.metadata.html; Appendix A2 | yes | V | `.select(group=...)` is the 3.12 replacement |
+| C3 | `ep.load()` can raise `AttributeError`, `ModuleNotFoundError`, or any exception from the target module's top-level code | Observed run (docs describe `load()` only as resolving the value) | S1 | 2026-12-01 | Appendix A3 | yes | V | Error types beyond what the docs state |
 
 C1 is tested in a fresh venv on purpose: the system interpreter can still ship `pkg_resources`, so a shell import proves nothing about venvs.
 

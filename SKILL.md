@@ -25,15 +25,15 @@ Run RAS when **at least two** hold:
 
 **Exclusions override the gate.** Skip quick answers, single-line edits, formatting-only changes, lookups, brainstorming, and mechanical refactors with a passing test suite, even with two boxes ticked.
 
-**Run mode**, fixed before work starts, first match wins: an exclusion applies → **Skip**. A Hard signal (graded, published, deployed, legal/financial/medical/security-critical, irreversible, the user says "final", or an external deliverable with an unreachable user) → **Hard**: a failed section 7 gate blocks completion, so run the fix loop and report residual defects. Internal draft, exploration, or the user says "draft", "quick", "explore", "advisory" → **Advisory**: score and disclose, the user decides. Two or more boxes → **Hard**. Otherwise (one box, or two the request supports either way) → **Light**: Phase 1 and Phase 5 from this file alone, section 7 rubric inline, no reads, no files written. Hard signals outrank Advisory.
+**Run mode**, fixed before work starts, first match wins: an exclusion applies → **Skip** (RAS does not run). A Hard signal (graded, published, deployed, legal/financial/medical/security-critical, irreversible, the user says "final", or an external deliverable with an unreachable user) → **Hard**. Internal draft, exploration, or the user says "draft", "quick", "explore", "advisory" → **Advisory**: score and disclose, the user decides. Otherwise → **Hard**: a failed section 7 gate blocks completion, so run the fix loop and report residual defects. Hard signals outrank Advisory.
 
 ## 2. The loop
 
 Scope (brief) → Research (evidence table) → Verify (V/S/A/U with locators) → Build (deliverable) → Audit (inline scorecard plus contract). Each phase is a section below; skipping one is a decision you state.
 
-**Read budget.** Hard and Advisory read two: `references/evidence.md` plus the matching `references/domains/*.md`. Add `references/anti-slop.md` only when `humanizer` is absent, `assets/scorecard.md` only for a filed trail, `references/iteration.md` only if the gate fails. Load at the phase that needs it.
+**Read budget.** Every non-skip run reads two: `references/evidence.md` plus the matching `references/domains/*.md`. Add `references/anti-slop.md` only when `humanizer` is absent, `assets/scorecard.md` only for a filed trail, `references/iteration.md` only if the gate fails. Load at the phase that needs it.
 
-**Scratch work** (brief, evidence table, scorecard) goes in a system temp directory (`/tmp/ras-*`, `%TEMP%\ras-*`) and is deleted before finishing. Locators outlive it: repo path and line, URL, DOI, or a pasted command with output. Never cite a temp path.
+**Scratch work** (brief, evidence table, scorecard) goes in a system temp directory (`/tmp/ras-*`, `%TEMP%\ras-*`) and is deleted before finishing. If deletion is blocked, report the surviving paths under Limitations. Locators outlive it: repo path and line, URL, DOI, or a pasted command with output. Never cite a temp path.
 
 Present the deliverable and the four-block contract unless the user asks for the trail. Calibration: `examples/` holds a passing run and a failing gate with its fix loop.
 
@@ -53,7 +53,7 @@ Read `references/evidence.md` before the first search. Minimum output is the evi
 
 ## 5. Phase 3 - Verify
 
-Run deterministic checks first wherever a tool exists: tests, linters, compilers, HTTP/DOI resolution, file-open, script arithmetic. Then apply the per-type procedure in `references/evidence.md`.
+Run deterministic checks first wherever a tool exists: tests, linters, compilers, HTTP/DOI resolution, file-open, script arithmetic. Then apply the per-type procedure in `references/evidence.md`. Read the full tool output, not a truncated preview.
 
 Unverifiable claims get a label, not a confident sentence:
 
@@ -78,7 +78,7 @@ Read the domain module before drafting; it defines the craft minimum.
 | Security | `references/domains/security.md` | Scope and version stated; each finding reproduced; severity has a stated basis. |
 | Legal, medical, financial | `references/domains/regulated.md` | Primary source, jurisdiction or population, and date for every rule, dose, and rate. |
 
-Prose gets four tests per paragraph: relocation (could the sentence sit in any document on this topic?), mechanism (can you name the causal path?), deletion (does the paragraph survive without it?), number (does every comparative adjective carry a figure, a range, or "unquantified" and why). Worked fixes: `references/anti-slop.md`. If `humanizer` is loaded, it owns the rewrite.
+Prose gets four tests per paragraph: relocation (could the sentence sit in any document on this topic?), mechanism (can you name the causal path?), deletion (does the paragraph survive without it?), number (does every comparative adjective carry a figure, a range, or "unquantified" and why). Worked fixes: `references/anti-slop.md` when `humanizer` is absent; when it is loaded, it owns the rewrite.
 
 ## 7. Phase 5 - Audit
 
@@ -109,7 +109,7 @@ Hard fails, independent of score. Any one blocks completion:
 - Placeholder, TODO, or lorem ipsum in the deliverable.
 - Material U claim in hard mode, or a hidden known limitation.
 
-Hard mode spot-checks three material claims (numbers, citations, API behavior; all if fewer than three) with fresh tool calls and confirms the deliverable matches the raw source. Record which three and the coverage (3/N). A failed spot check reopens the audit.
+Hard mode spot-checks three material claims (numbers, citations, API behavior; all if fewer than three) with fresh tool calls and confirms the deliverable matches the raw source. Record which claims and the coverage (k/N, k = min(3, N)). A failed spot check reopens the audit.
 
 Gate fails: run `references/iteration.md`. Blockers first, at most three rounds, stop on pass, zero net progress or oscillation, or missing access. Never raise a score to close a gap; report what remains.
 

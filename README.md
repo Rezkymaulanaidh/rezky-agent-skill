@@ -26,15 +26,12 @@ Run when at least two hold:
 - The artifact is expensive to reverse: published, sent, deployed, graded.
 - Scope spans multiple files, >100 lines of non-mechanical output, or multi-step synthesis.
 
-Exclusions override the gate: quick factual answers, single-line edits, formatting changes, lookups, brainstorming, and mechanical refactors with a passing test suite. A borderline task runs Phase 1 and Phase 5 in light mode directly from `SKILL.md`.
-
-The run mode is chosen before work starts; `SKILL.md` section 1 is the definition. Rules run in order, first match wins:
+Exclusions override the gate: quick factual answers, single-line edits, formatting changes, lookups, brainstorming, and mechanical refactors with a passing test suite. The run mode is chosen before work starts; `SKILL.md` section 1 is the definition. Rules run in order, first match wins:
 
 - An exclusion applies: **Skip**. RAS does not run.
 - A Hard signal: graded, published, deployed, legal/financial/medical/security-critical, irreversible, the user says "final", or an external deliverable with an unreachable user. **Hard**: a failed gate blocks completion, so the fix loop runs and residual defects are reported.
 - Internal draft, exploration, or the user says "draft", "quick", "explore", "advisory": **Advisory**. Score and disclose; the user decides.
-- Two or more activation boxes: **Hard**.
-- Otherwise: **Light**. Phase 1 and Phase 5 from `SKILL.md` alone, inline rubric, no file reads.
+- Otherwise: **Hard**. The gate already required two boxes, and a failed gate blocks completion, so the fix loop runs and residual defects are reported.
 
 Hard signals outrank Advisory, so a legal memo marked "draft" still runs Hard.
 
@@ -84,7 +81,7 @@ Five phases, each with an artifact. Working copies (Brief, Evidence table, Score
 | 4. Build | What is the craft minimum? | The deliverable |
 | 5. Audit | Does it pass, and what is broken? | Inline scorecard plus output contract (a filed `assets/scorecard.md` only when requested) |
 
-Load only the active task's references, at the phase that needs them: `references/evidence.md` plus one `references/domains/*.md` for a Hard or Advisory run, `references/anti-slop.md` only when `humanizer` is absent, `references/iteration.md` only after a failed gate. `SKILL.md` holds the full workflow. `examples/api-migration-note.md` is a passing worked example, and `examples/gate-fail-note.md` shows a failing gate and the fix loop.
+Load only the active task's references, at the phase that needs them: `references/evidence.md` plus one `references/domains/*.md` for a non-skip run, `references/anti-slop.md` only when `humanizer` is absent, `references/iteration.md` only after a failed gate. `SKILL.md` holds the full workflow. `examples/api-migration-note.md` is a passing worked example, and `examples/gate-fail-note.md` shows a failing gate and the fix loop.
 
 ## Composing with other skills
 
@@ -117,9 +114,12 @@ rezky-agent-skill/
   SKILL.md                       # entry point: workflow, rubric, hard fails
   README.md                      # this file
   LICENSE                        # MIT License
+  CONTRIBUTING.md                # local validation and pull request checklist
+  CODE_OF_CONDUCT.md             # Contributor Covenant 2.1
+  SECURITY.md                    # private vulnerability reporting
   .gitignore                     # local artifacts and agent installs
-  .github/workflows/validate.yml # CI: runs validator and unit tests
-  scripts/validate.py            # frontmatter, naming, link, parity, budget, and orphan checks
+  .github/                       # CI workflow, issue and pull request templates
+  scripts/validate.py            # structure, links, parity, budgets, examples, evals
   tests/test_validate.py         # deterministic tests for the validator
   evals/                         # local LLM behavioral evaluation cases
   examples/                      # worked examples: one passing run, one failing gate
@@ -142,10 +142,10 @@ rezky-agent-skill/
 
 ## Limits and design tradeoffs
 
-- Self-audit is not independent proof. An LLM checking its own prose in the same context shares correlated errors. RAS mitigates this with deterministic tool checks first and verifier subagent delegation where available, but cannot eliminate model error when running single-agent without tools.
+- Self-audit is not independent proof. An LLM checking its own prose in the same context shares correlated errors and tends to rate its own output higher. RAS mitigates this with deterministic tool checks first and verifier subagent delegation where available, but cannot eliminate model error when running single-agent without tools.
 - Process is not substance. RAS produces an inspectable audit trail and surfaces gaps; it does not replace the reader's judgment, so for high-stakes decisions run the `Next check` yourself.
 - Paywalled S1 sources. Never trade a paywalled S1 paper for a low-tier open blog just because it is crawlable; the rule is in `SKILL.md` section 5 and the mechanics in `references/evidence.md` section 13.
-- Prompt budget and latency. `SKILL.md` is capped at 10.5 KB and its description at 600 characters, both enforced by the validator, so the always-loaded cost cannot creep back. A standard run reads two reference files; the rest load only at the phase that needs them.
+- Prompt budget and latency. `SKILL.md` is capped at 10.5 KB and its description at 600 characters, both enforced by the validator, so the always-loaded cost cannot creep back. Every non-skip run reads two reference files; the rest load only at the phase that needs them.
 - Validation vs live LLM evals. CI runs deterministic structural, parity, budget, and orphan checks (`scripts/validate.py`, `tests/test_validate.py`) with zero external API keys; behavioral LLM compliance cases live in `evals/` for local runs.
 
 ## Validation
@@ -155,13 +155,11 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-The validator checks the full MIT `LICENSE` text; frontmatter (quoted values, comments, CRLF); the skill name and folder match; description length; links and backticked paths outside code blocks; heading sequence; the gate value and rubric dimensions; hard-fail wording parity between `SKILL.md` and the scorecard; the `SKILL.md` size and description budgets; orphaned reference files; the section 9 handoff (both skills, a taste/design owner, the narrower-skill rule, and the hard-fail limit); example output contracts (final fenced block, in order, no temp-path locators); and eval case fields and run modes. `python3 scripts/validate.py --root <dir>` validates another folder. CI runs both commands on every push and pull request.
+The validator checks the MIT header, permission grant, warranty disclaimer, and copyright line; frontmatter (quoted values, comments, CRLF); the skill name and folder match; description length; links and backticked paths outside code blocks, including links that escape the repository; heading sequence; the gate value and rubric dimensions; hard-fail wording parity between `SKILL.md` and the scorecard; the `SKILL.md` size and description budgets; orphaned reference files; the section 9 handoff (both skills, a taste/design owner, the narrower-skill rule, and the hard-fail limit); stale run modes; example output contracts (final fenced block, in order, no temp-path locators); and eval case fields and run modes. `python3 scripts/validate.py --root <dir>` validates another folder. CI runs both commands on every push and pull request.
 
 ## Contributing
 
-Contributions are welcome. Open an issue for a bug or a proposed change, or send a pull request for a focused fix. Keep each pull request to one change and state what it fixes.
-
-By contributing, you agree that your contribution is licensed under the MIT License and that maintainers may merge, update, and improve it. Attribution is preserved in the repository history where the merge method allows it. Before opening a pull request, run `python3 scripts/validate.py` and `python3 -m unittest discover -s tests -v`.
+Contributions are welcome. Open an issue for a bug or a proposed change, or send a focused pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers the local validation commands, the validator-enforced constraints, the pull request checklist, and the license terms for contributions.
 
 ## Disclosure and license
 

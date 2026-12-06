@@ -42,6 +42,8 @@ def skill_md(desc: str = "Valid test skill.", fails: tuple[str, ...] = ("Fail on
                 f"{fail_label}, independent of score. Any one blocks completion:\n\n{bullets}\n\n"
                 "Hard mode spot-checks three claims.\n"
             )
+        elif n == 1:
+            parts.append("**Skip** does not run. **Advisory** scores. **Hard** gates.\n")
         elif n == 2:
             parts.append("Scorecard: `assets/scorecard.md`.\n")
         elif n == 9:
@@ -70,7 +72,9 @@ def make_minimal_repo(tmp: Path) -> Path:
     (repo / "assets").mkdir(parents=True)
     (repo / "LICENSE").write_text(FULL_LICENSE, encoding="utf-8")
     (repo / "README.md").write_text(
-        "Rubric: 0-3 and gate 12/15. Scorecard: `assets/scorecard.md`.\n", encoding="utf-8"
+        "Modes: skip, advisory, hard.\nRubric: 0-3 and gate 12/15. "
+        "Scorecard: `assets/scorecard.md`.\n",
+        encoding="utf-8",
     )
     (repo / "assets" / "scorecard.md").write_text(scorecard_md(), encoding="utf-8")
     (repo / "SKILL.md").write_text(skill_md(), encoding="utf-8")
@@ -153,6 +157,43 @@ class CoreTests(Base):
         text = text.replace("Text.\n", "See `references/evidence.md` section 42.\n", 1)
         self.write(repo, "SKILL.md", text)
         self.assertEqual(self.errors(repo), [])
+
+    def test_removed_run_mode_fails(self) -> None:
+        repo = self.repo()
+        with (repo / "README.md").open("a", encoding="utf-8") as handle:
+            handle.write("A borderline task runs in light mode.\n")
+        self.assertError(repo, "removed run mode")
+
+    def test_missing_run_mode_in_section_one_fails(self) -> None:
+        repo = self.repo()
+        text = (repo / "SKILL.md").read_text(encoding="utf-8")
+        text = text.replace("**Advisory** scores.", "Scores are optional.")
+        self.write(repo, "SKILL.md", text)
+        self.assertError(repo, "section 1", "'advisory'")
+
+    def test_frontmatter_closing_with_trailing_space_fails(self) -> None:
+        repo = self.repo()
+        text = (repo / "SKILL.md").read_text(encoding="utf-8")
+        text = text.replace(
+            "description: Valid test skill.\n---\n", "description: Valid test skill.\n--- \n"
+        )
+        self.write(repo, "SKILL.md", text)
+        self.assertError(repo, "not closed with '---'")
+
+    def test_directory_link_fails(self) -> None:
+        repo = self.repo()
+        (repo / "docs").mkdir()
+        (repo / "docs" / "x.md").write_text("x", encoding="utf-8")
+        with (repo / "README.md").open("a", encoding="utf-8") as handle:
+            handle.write("See [docs](docs).\n")
+        self.assertError(repo, "broken markdown link")
+
+    def test_link_escaping_repo_fails(self) -> None:
+        repo = self.repo()
+        (repo.parent / "outside.md").write_text("x", encoding="utf-8")
+        with (repo / "README.md").open("a", encoding="utf-8") as handle:
+            handle.write("See [outside](../outside.md).\n")
+        self.assertError(repo, "escapes the repository")
 
 
 class LicenseTests(Base):
@@ -368,7 +409,7 @@ class EvalTests(Base):
         self.write(repo, "evals/cases.json", body)
         self.write(repo, "evals/README.md", f"Cases: {listed}\n")
 
-    def good(self, mode: str = "light") -> str:
+    def good(self, mode: str = "hard") -> str:
         return ('{"cases": [{"id": "a", "prompt": "p", "expected_mode": "%s", '
                 '"must_do": ["x"], "must_not_do": ["y"]}]}' % mode)
 
@@ -384,7 +425,7 @@ class EvalTests(Base):
         self.assertError(repo, "not listed")
 
     def test_all_run_modes_are_accepted(self) -> None:
-        for mode in ("skip", "light", "advisory", "hard"):
+        for mode in ("skip", "advisory", "hard"):
             repo = self.repo()
             self.cases(repo, self.good(mode))
             self.assertEqual(self.errors(repo), [], mode)

@@ -12,7 +12,7 @@ Every defect gets a row:
 
 Severity:
 - Blocker: hard fail, or a dimension scored 0. Cannot ship.
-- Major: a dimension scored 1, or a defect holding the total below 12/15. Advisory: ships with disclosure. Hard: fix until the gate passes (>= 12/15, no 0); it may then ship only if the output contract names the defect.
+- Major: a dimension scored 1, or a defect holding the total below 12/15. Fix it; if it survives, the contract names it, and a Hard run may not ship while it still blocks the gate.
 - Minor: polish. Fix if budget allows, never at the cost of a blocker.
 
 ## 2. Fix order
@@ -61,3 +61,4 @@ Verdict: advisory only. Not suitable for external publication as-is.
 - Infinite polish: continuing past 3 rounds or when net progress is zero.
 - Silent downgrade: removing a claim to pass without telling the reader the scope changed.
 - Audit theater: filling the scorecard without deterministic checks or raw-source evidence for each score.
+- Premature done: declaring completion because the visible checks pass, while a stated requirement, failure path, or gate check was never run.

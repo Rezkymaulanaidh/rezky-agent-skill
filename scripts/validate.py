@@ -27,7 +27,8 @@ LICENSE_PHRASES = (
 COPYRIGHT_RE = re.compile(r"Copyright \(c\) \d{4}\s+\S")
 CONTRACT_BLOCKS = ("Assumptions:", "Verification:", "Limitations:", "Next check:")
 DIMENSIONS = ("Accuracy", "Completeness", "Domain craft", "Structure", "Traceability")
-RUN_MODES = {"skip", "light", "advisory", "hard"}
+RUN_MODES = {"skip", "advisory", "hard"}
+STALE_MODE_RE = re.compile(r"\blight[\s-]+mode\b|\*\*Light\*\*", re.IGNORECASE)
 EVAL_KEYS = {"id", "prompt", "expected_mode", "must_do", "must_not_do"}
 SKIP_DIRS = {".git", ".venv", "node_modules"}
 
@@ -104,7 +105,7 @@ def split_frontmatter(text: str) -> tuple[str, str]:
     if not lines or lines[0].rstrip("\r\n") != "---":
         raise ValueError("must start with '---' on line 1")
     for index in range(1, len(lines)):
-        if lines[index].rstrip() == "---":
+        if lines[index].rstrip("\r\n") == "---":
             return "".join(lines[1:index]), "".join(lines[index + 1 :])
     raise ValueError("frontmatter is not closed with '---'")
 
@@ -152,7 +153,7 @@ def check_license(root: Path, errors: list[str]) -> None:
     first_line = text.splitlines()[0:1]
     if not first_line or first_line[0].strip() != CANONICAL_LICENSE_PREFIX:
         errors.append(
-            f"LICENSE: line 1 must start with '{CANONICAL_LICENSE_PREFIX}' for standard SPDX detection"
+            f"LICENSE: line 1 must be exactly '{CANONICAL_LICENSE_PREFIX}' for standard SPDX detection"
         )
     for phrase in LICENSE_PHRASES:
         if phrase not in text:
@@ -220,9 +221,12 @@ def check_links(root: Path, errors: list[str]) -> None:
                 continue
             if "/" not in target and target.rsplit(".", 1)[1] not in DOC_EXTS:
                 continue
-            rel_ok = (path.parent / target).resolve().is_file()
-            root_ok = (root / target).resolve().is_file()
-            if not (rel_ok or root_ok):
+            candidates = [(path.parent / target).resolve(), (root / target).resolve()]
+            inside = [candidate for candidate in candidates if root in candidate.parents]
+            if not inside:
+                errors.append(f"{rel}: path reference `{target}` escapes the repository")
+                continue
+            if not any(candidate.is_file() for candidate in inside):
                 errors.append(f"{rel}: broken path reference `{target}`")
 
         for target in markdown_targets(text):
@@ -232,7 +236,10 @@ def check_links(root: Path, errors: list[str]) -> None:
             if not file_part:
                 continue
             base = root if file_part.startswith("/") else path.parent
-            if not (base / file_part.lstrip("/")).resolve().exists():
+            resolved = (base / file_part.lstrip("/")).resolve()
+            if root not in resolved.parents:
+                errors.append(f"{rel}: markdown link escapes the repository ({target})")
+            elif not resolved.is_file():
                 errors.append(f"{rel}: broken markdown link ({target})")
 
 
@@ -313,7 +320,7 @@ def check_parity(root: Path, skill_body: str | None, errors: list[str]) -> None:
         if "0-3" not in content or not found:
             errors.append(f"{rel}: expected 0-3 rubric scale and 12/15 gate")
         gates[rel] = found
-    if len(set().union(*gates.values())) > 1 if gates else False:
+    if len({frozenset(value) for value in gates.values()}) > 1:
         detail = ", ".join(f"{rel}={'/'.join(sorted(v))}" for rel, v in gates.items())
         errors.append(f"gate score differs across files: {detail}")
 
@@ -429,6 +436,27 @@ def check_examples(root: Path, errors: list[str]) -> None:
             errors.append(f"{rel}: output contract labels are out of order")
 
 
+def check_modes(root: Path, skill_body: str | None, errors: list[str]) -> None:
+    """Keep documented run modes equal to RUN_MODES and catch modes that were removed."""
+    if skill_body is not None:
+        section_one = section_text(skill_body, 1).lower()
+        for mode in sorted(RUN_MODES):
+            if f"**{mode}**" not in section_one:
+                errors.append(f"SKILL.md: section 1 must define the '{mode}' run mode")
+    for path in [*md_files(root), root / "evals" / "cases.json"]:
+        if not path.is_file():
+            continue
+        text = read(path, root, errors)
+        if text is None:
+            continue
+        match = STALE_MODE_RE.search(text)
+        if match:
+            errors.append(
+                f"{path.relative_to(root)}: removed run mode {match.group(0)!r}; "
+                f"modes are {', '.join(sorted(RUN_MODES))}"
+            )
+
+
 def check_evals(root: Path, errors: list[str]) -> None:
     """cases.json must parse, use valid fields and modes, and match evals/README.md."""
     path = root / "evals" / "cases.json"
@@ -482,6 +510,7 @@ def validate_repo(root: Path) -> list[str]:
     skill_body, skill_meta = check_skill(root, errors)
     check_links(root, errors)
     check_parity(root, skill_body, errors)
+    check_modes(root, skill_body, errors)
     check_efficiency(root, skill_body, skill_meta, errors)
     check_examples(root, errors)
     check_evals(root, errors)
@@ -504,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        f"ok: {root.name} passed license, frontmatter, naming, link, parity, example, and eval checks"
+        f"ok: {root.name} passed license, frontmatter, naming, link, parity, mode, example, and eval checks"
     )
     return 0
 

@@ -1,6 +1,6 @@
 # Anti-Slop (fallback)
 
-Read this only when `humanizer` is not loaded. When it is, `humanizer` owns the rewrite and this file exists to explain what RAS means by "specific" and to name the shapes that survive its pass.
+Read this only when `humanizer` is not loaded. It is the fallback rewrite guide: the four tests and shapes RAS expects, so a run without `humanizer` still produces specific prose. When `humanizer` is loaded, it owns the rewrite and this file is not read.
 
 Slop survives editing because it sounds acceptable. Blacklists fail because the next draft invents a variant. The durable defense is specificity: a sentence that carries information cannot be replaced by a generic one.
 

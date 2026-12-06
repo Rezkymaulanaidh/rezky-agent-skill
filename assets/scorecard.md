@@ -3,7 +3,7 @@
 Fill during Phase 5 (in a fresh verifier subagent when supported, or after running deterministic checks and re-reading raw sources fresh). Every score needs a durable locator (page, slide, path:line, or command output); a score without evidence is invalid. Score one dimension across the whole artifact before moving to the next; item-by-item scoring inflates the halo effect.
 
 Task:
-Mode: hard / advisory (light mode scores inline, no file)
+Mode: hard / advisory
 Verifier: subagent / single-agent-clean-reread
 Date:
 

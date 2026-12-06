@@ -20,11 +20,11 @@ The draft states "FooDB is 3x faster on writes" and cites a DOI-like string that
 
 Total 7 / 15. Hard fails triggered: unresolvable citation; number with no source.
 
-| ID | Dimension | Severity | Defect | Fix |
-|---|---|---|---|---|
-| D1 | Accuracy | blocker | DOI does not resolve, so the claim has no support | Search Crossref and the publisher; if not found, drop the citation |
-| D2 | Accuracy | blocker | "3x" has no source | Trace to the benchmark tables or cut |
-| D3 | Domain craft | major | No hardware, dataset, or baseline parity | Record conditions or state they are unknown |
+| ID | Dimension | Severity | Location | Defect | Fix | Status |
+|---|---|---|---|---|---|---|
+| D1 | Accuracy | blocker | p.1, para 1 | DOI does not resolve, so the claim has no support | Search Crossref and the publisher; if not found, drop the citation | open |
+| D2 | Accuracy | blocker | p.1, para 1 | "3x" has no source | Trace to the benchmark tables or cut | open |
+| D3 | Domain craft | major | p.1, para 2 | No hardware, dataset, or baseline parity | Record conditions or state they are unknown | open |
 
 ## Round 1: fixes
 
@@ -38,7 +38,7 @@ Deterministic checks re-run first (resolver on every remaining link, search for 
 
 ```text
 Assumptions: The 2024 benchmark exists as the requester described; it could not be located.
-Verification: 2 V, 0 S, 1 A, 0 U. The "3x faster" claim and its citation were removed after the DOI failed to resolve (D1, D2).
+Verification: 2 V, 0 S, 1 A (team-size sizing), 0 U. The "3x faster" claim and its citation were removed after the DOI failed to resolve (D1, D2).
 Limitations: The note no longer states a performance ratio; the recommendation rests on operational criteria only. Scope narrowed from the request.
 Next check: Obtain the benchmark from the requester, or run the local write-throughput test described in the note, before relying on any speed claim.
 ```
