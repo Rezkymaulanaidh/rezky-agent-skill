@@ -20,6 +20,10 @@ INTEROP_RULES = (
     ("narrower", "the conflict rule ('narrower' wins)"),
     ("hard fail", "the limit that taste cannot overrule a hard fail"),
 )
+SECTION_RULES = (
+    (6, "outrank", "state that regulated and security rules outrank technical domains"),
+    (7, "self-assessed", "state the fallback when no verifier subagent exists"),
+)
 LICENSE_PHRASES = (
     "Permission is hereby granted, free of charge",
     "THE SOFTWARE IS PROVIDED \"AS IS\"",
@@ -394,6 +398,10 @@ def check_efficiency(root: Path, skill_body: str | None, meta: dict[str, str], e
         for needle, label in INTEROP_RULES:
             if needle not in handoff:
                 errors.append(f"SKILL.md: section 9 must state {label}")
+
+    for number, needle, label in SECTION_RULES:
+        if needle not in section_text(skill_body, number):
+            errors.append(f"SKILL.md: section {number} must {label} (missing {needle!r})")
 
     index = ""
     for name in ("SKILL.md", "README.md"):

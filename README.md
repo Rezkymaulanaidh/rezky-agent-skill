@@ -37,20 +37,7 @@ Hard signals outrank Advisory, so a legal memo marked "draft" still runs Hard.
 
 ## Install
 
-Requires an agent that loads `SKILL.md` skills. The Skills CLI runs through `npx`. Current releases declare `engines.node >= 22.20.0`; npm only warns `EBADENGINE`, so an older runtime installs and then fails at runtime on `Map.groupBy`. On Node 18-21, pin the last compatible CLI. The manual install needs no Node at all.
-
-### Skills CLI
-
-```bash
-npx skills add Rezkymaulanaidh/rezky-agent-skill
-```
-
-```bash
-# Node 18-21 only: the current CLI requires Node 22.20+
-npx skills@1.4.0 add Rezkymaulanaidh/rezky-agent-skill
-```
-
-Add `-g` to install for every project, or `-a claude-code -a opencode` to target specific agents.
+Pick one. The manual install works on any runtime; the Skills CLI needs Node 22.20 or newer.
 
 ### Manual
 
@@ -69,6 +56,22 @@ git clone https://github.com/Rezkymaulanaidh/rezky-agent-skill.git
 
 Restart the agent if the skill does not appear. If you download a ZIP from GitHub instead of cloning, rename the extracted `rezky-agent-skill-main` folder to `rezky-agent-skill`: the folder name is the skill ID in OpenCode and Cursor, and the validator also checks that the frontmatter `name` matches it.
 
+### Skills CLI
+
+Check `node -v` first. On 22.20 or newer:
+
+```bash
+npx skills add Rezkymaulanaidh/rezky-agent-skill
+```
+
+On Node 18-21, current releases warn `EBADENGINE`, install, and then fail at runtime on `Map.groupBy`. Run the pinned CLI instead:
+
+```bash
+npx skills@1.4.0 add Rezkymaulanaidh/rezky-agent-skill
+```
+
+Add `-g` to install for every project, or `-a claude-code -a opencode` to target specific agents.
+
 ## How it runs
 
 Five phases, each with an artifact. Working copies (Brief, Evidence table, Scorecard) live in temp so project roots stay clean; the deliverable goes where the user asked:
@@ -81,7 +84,7 @@ Five phases, each with an artifact. Working copies (Brief, Evidence table, Score
 | 4. Build | What is the craft minimum? | The deliverable |
 | 5. Audit | Does it pass, and what is broken? | Inline scorecard plus output contract (a filed `assets/scorecard.md` only when requested) |
 
-Load only the active task's references, at the phase that needs them: `references/evidence.md` plus one `references/domains/*.md` for a non-skip run, `references/anti-slop.md` only when `humanizer` is absent, `references/iteration.md` only after a failed gate. `SKILL.md` holds the full workflow. `examples/api-migration-note.md` is a passing worked example, and `examples/gate-fail-note.md` shows a failing gate and the fix loop.
+Load only the active task's references, at the phase that needs them: `references/evidence.md` plus the domain modules the task spans for a Hard run; for Advisory, the domain modules alone, adding `references/evidence.md` only when a claim is contested. `references/anti-slop.md` loads only when `humanizer` is absent, and `references/iteration.md` only after a failed gate. `SKILL.md` holds the full workflow. Domain modules stack, and `references/domains/regulated.md` and `references/domains/security.md` outrank the technical modules when a task spans several. `examples/api-migration-note.md` is a passing worked example, and `examples/gate-fail-note.md` shows a failing gate and the fix loop.
 
 ## Composing with other skills
 
@@ -103,7 +106,7 @@ Five dimensions, scored 0-3: accuracy, completeness, domain craft, structure, tr
 
 Eight hard fails block completion regardless of score: an unresolvable citation, a number with no source, an API absent from the claimed version, a missing or mismatched file/line/figure reference, a generated file that will not open (or leftover temp artifacts), an unmet requirement, placeholder text, and a material U claim in hard mode or a hidden limitation.
 
-To reduce self-verification bias, run deterministic checks (tests, linters, HTTP/file checks, script calculations) before scoring, and delegate Phase 5 Audit + the 3-claim hard-mode spot check to a fresh verifier subagent when the runtime supports it.
+To reduce self-verification bias, run deterministic checks (tests, linters, HTTP/file checks, script calculations) before scoring, and delegate Phase 5 Audit + the 3-claim hard-mode spot check to a fresh verifier subagent when the runtime supports it. With no subagent, at least one deterministic check must run before scoring; with no runnable check, Accuracy cannot reach 3 and the contract says the audit was self-assessed.
 
 If the gate fails, `references/iteration.md` fixes blockers first and stops on pass, oscillation/zero net progress, or after at most 3 rounds. Scores are never raised to close a gap.
 
@@ -145,7 +148,7 @@ rezky-agent-skill/
 - Self-audit is not independent proof. An LLM checking its own prose in the same context shares correlated errors and tends to rate its own output higher. RAS mitigates this with deterministic tool checks first and verifier subagent delegation where available, but cannot eliminate model error when running single-agent without tools.
 - Process is not substance. RAS produces an inspectable audit trail and surfaces gaps; it does not replace the reader's judgment, so for high-stakes decisions run the `Next check` yourself.
 - Paywalled S1 sources. Never trade a paywalled S1 paper for a low-tier open blog just because it is crawlable; the rule is in `SKILL.md` section 5 and the mechanics in `references/evidence.md` section 13.
-- Prompt budget and latency. `SKILL.md` is capped at 10.5 KB and its description at 600 characters, both enforced by the validator, so the always-loaded cost cannot creep back. Every non-skip run reads two reference files; the rest load only at the phase that needs them.
+- Prompt budget and latency. `SKILL.md` is capped at 10.5 KB and its description at 600 characters, both enforced by the validator, so the always-loaded cost cannot creep back. A Hard run reads two or more reference files; Advisory reads only the domain modules and adds `references/evidence.md` when a claim is contested. The rest load only at the phase that needs them.
 - Validation vs live LLM evals. CI runs deterministic structural, parity, budget, and orphan checks (`scripts/validate.py`, `tests/test_validate.py`) with zero external API keys; behavioral LLM compliance cases live in `evals/` for local runs.
 
 ## Validation
@@ -155,7 +158,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-The validator checks the MIT header, permission grant, warranty disclaimer, and copyright line; frontmatter (quoted values, comments, CRLF); the skill name and folder match; description length; links and backticked paths outside code blocks, including links that escape the repository; heading sequence; the gate value and rubric dimensions; hard-fail wording parity between `SKILL.md` and the scorecard; the `SKILL.md` size and description budgets; orphaned reference files; the section 9 handoff (both skills, a taste/design owner, the narrower-skill rule, and the hard-fail limit); stale run modes; example output contracts (final fenced block, in order, no temp-path locators); and eval case fields and run modes. `python3 scripts/validate.py --root <dir>` validates another folder. CI runs both commands on every push and pull request.
+The validator checks the MIT header, permission grant, warranty disclaimer, and copyright line; frontmatter (quoted values, comments, CRLF); the skill name and folder match; description length; links and backticked paths outside code blocks, including links that escape the repository; heading sequence; the gate value and rubric dimensions; hard-fail wording parity between `SKILL.md` and the scorecard; the `SKILL.md` size and description budgets; orphaned reference files; the section 9 handoff (both skills, a taste/design owner, the narrower-skill rule, and the hard-fail limit); the section 6 domain precedence and the section 7 no-subagent fallback; stale run modes; example output contracts (final fenced block, in order, no temp-path locators); and eval case fields and run modes. `python3 scripts/validate.py --root <dir>` validates another folder. CI runs both commands on every push and pull request.
 
 ## Contributing
 

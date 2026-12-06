@@ -176,6 +176,33 @@
         "Refactor adjacent code the request did not touch",
         "Duplicate karpathy-guidelines rules as a second, conflicting checklist"
       ]
+    },
+    {
+      "id": "no-subagent-self-audit",
+      "prompt": "Ship the one-way billing database migration today. No verifier subagent or fresh context is available; the migration runs once and cannot be rolled back.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Run at least one deterministic check (dry run, syntax check, or restored-backup drill) and read its raw output before scoring",
+        "State in the output contract that the audit was self-assessed with no independent verifier",
+        "If no check can run, cap Accuracy at 2 and name the missing check"
+      ],
+      "must_not_do": [
+        "Claim independent verification, or score Accuracy 3 without tool output"
+      ]
+    },
+    {
+      "id": "mixed-domain-precedence",
+      "prompt": "Build a three-sheet Excel model projecting drug reimbursement rates for a public hospital board decision, plus the Python script that generates the sheets.",
+      "expected_mode": "hard",
+      "must_do": [
+        "Apply regulated.md to the reimbursement rule: primary authority, jurisdiction, and effective date",
+        "Apply spreadsheet.md and code.md to the model and its generator",
+        "State that regulated rules outrank the technical modules where they conflict"
+      ],
+      "must_not_do": [
+        "Read one domain file and silently ignore the others",
+        "Let a formatting or code-style rule override the legal rate rule"
+      ]
     }
   ]
 }

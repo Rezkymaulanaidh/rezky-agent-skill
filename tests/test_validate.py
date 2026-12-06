@@ -40,8 +40,10 @@ def skill_md(desc: str = "Valid test skill.", fails: tuple[str, ...] = ("Fail on
                 "Score 0-3, gate at least `12/15`.\n\n"
                 f"| Dimension | 0 | 1 | 2 | 3 |\n|---|---|---|---|---|\n{rows}\n\n"
                 f"{fail_label}, independent of score. Any one blocks completion:\n\n{bullets}\n\n"
-                "Hard mode spot-checks three claims.\n"
+                "Hard mode spot-checks three claims. No subagent: the audit is self-assessed.\n"
             )
+        elif n == 6:
+            parts.append("Domains stack; regulated and security outrank technical modules.\n")
         elif n == 1:
             parts.append("**Skip** does not run. **Advisory** scores. **Hard** gates.\n")
         elif n == 2:
@@ -149,6 +151,20 @@ class CoreTests(Base):
         text = text.replace("The narrower skill wins", "Everyone wins")
         self.write(repo, "SKILL.md", text)
         self.assertError(repo, "section 9", "narrower")
+
+    def test_missing_domain_precedence_fails(self) -> None:
+        repo = self.repo()
+        text = (repo / "SKILL.md").read_text(encoding="utf-8")
+        text = text.replace("outrank", "rank below")
+        self.write(repo, "SKILL.md", text)
+        self.assertError(repo, "section 6", "outrank")
+
+    def test_missing_verifier_fallback_fails(self) -> None:
+        repo = self.repo()
+        text = (repo / "SKILL.md").read_text(encoding="utf-8")
+        text = text.replace("self-assessed", "graded")
+        self.write(repo, "SKILL.md", text)
+        self.assertError(repo, "section 7", "self-assessed")
 
     def test_cross_file_section_ref_is_not_a_skill_section(self) -> None:
         repo = self.repo()

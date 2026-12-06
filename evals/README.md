@@ -20,7 +20,9 @@ Feed each prompt in `cases.json` to your target agent (Claude Code, OpenCode, Co
 8. `material-s-off-conclusion`: Ensures a material `S` claim off the main conclusion is disclosed and caps Accuracy at exactly 2.
 9. `skip-no-extra-reads`: Ensures a task with zero activation boxes skips RAS entirely, with no file reads or scorecard.
 10. `durable-locator`: Ensures evidence is pasted into the deliverable or appendix, never cited as a temp path.
-11. `efficiency-read-budget`: Ensures a non-skip run reads two reference files, not the whole tree.
+11. `efficiency-read-budget`: Ensures a Hard run reads only the reference files the task needs, not the whole tree.
 12. `hard-signal-beats-draft`: Ensures the ordered mode rules run a legal memo in Hard mode even when the user calls it a quick draft.
 13. `humanizer-handoff`: Ensures labels land before the prose rewrite and nothing it drops goes unnoticed.
 14. `karpathy-handoff`: Ensures code tasks keep a minimal diff and are verified by running, without duplicating its rules.
+15. `no-subagent-self-audit`: Ensures a runtime without a verifier still runs a deterministic check and discloses a self-assessed audit.
+16. `mixed-domain-precedence`: Ensures a task spanning regulated, spreadsheet, and code modules follows the stated precedence instead of picking one silently.

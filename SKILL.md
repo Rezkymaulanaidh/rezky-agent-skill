@@ -29,21 +29,21 @@ Run RAS when **at least two** hold:
 
 ## 2. The loop
 
-Scope (brief) → Research (evidence table) → Verify (V/S/A/U with locators) → Build (deliverable) → Audit (inline scorecard plus contract). Each phase is a section below; skipping one is a decision you state.
+Five phases: Scope, Research, Verify, Build, Audit. Each is a section below; skipping one is a decision you state.
 
-**Read budget.** Every non-skip run reads two: `references/evidence.md` plus the matching `references/domains/*.md`. Add `references/anti-slop.md` only when `humanizer` is absent, `assets/scorecard.md` only for a filed trail, `references/iteration.md` only if the gate fails. Load at the phase that needs it.
+**Read budget.** Hard reads `references/evidence.md` plus the `references/domains/*.md` modules the task spans, at the phase that needs it. Advisory reads only those domain modules; add `references/evidence.md` when a claim is contested or the draft will outlive the session. Add `references/anti-slop.md` only when `humanizer` is absent, `assets/scorecard.md` only for a filed trail, `references/iteration.md` only if the gate fails.
 
 **Scratch work** (brief, evidence table, scorecard) goes in a system temp directory (`/tmp/ras-*`, `%TEMP%\ras-*`) and is deleted before finishing. If deletion is blocked, report the surviving paths under Limitations. Locators outlive it: repo path and line, URL, DOI, or a pasted command with output. Never cite a temp path.
 
-Present the deliverable and the four-block contract unless the user asks for the trail. Calibration: `examples/` holds a passing run and a failing gate with its fix loop.
+Present the deliverable and the contract unless the user asks for the trail; `examples/` holds a passing run and a failing gate.
 
 ## 3. Phase 1 - Scope
 
-Brief before searching or drafting: audience and what they will do with it; success criteria in checkable terms (15 pages, 20 resolvable sources, method reproducible from the text); constraints (format, length, deadline, template, language); known unknowns; failure modes that would make a reviewer reject it; mode and the signal that set it. Vague criteria and a reachable user: ask up to three questions. Otherwise state the assumption and carry it into the contract.
+Brief before searching or drafting: audience and what they will do with it; success criteria in checkable terms (15 pages, 20 sources, reproducible method); constraints (format, length, deadline, template, language); known unknowns; failure modes that would make a reviewer reject it; mode and the signal that set it. Vague criteria and a reachable user: ask up to three questions. Otherwise state the assumption and carry it into the contract.
 
 ## 4. Phase 2 - Research
 
-Read `references/evidence.md` before the first search. Minimum output is the evidence table: one row per material claim (a reader would change a decision on it, or it is contested) with source, tier, date, and whether it supports the claim.
+In Hard, read `references/evidence.md` before the first search. Minimum output is the evidence table: one row per material claim (a reader would change a decision on it, or it is contested) with source, tier, date, and whether it supports the claim.
 
 - Primary before commentary.
 - Two independent sources per material claim, at least one S1/S2. One source: label **S**, disclose it, keep it off the main conclusion. None: **U** or cut.
@@ -53,7 +53,7 @@ Read `references/evidence.md` before the first search. Minimum output is the evi
 
 ## 5. Phase 3 - Verify
 
-Run deterministic checks first wherever a tool exists: tests, linters, compilers, HTTP/DOI resolution, file-open, script arithmetic. Then apply the per-type procedure in `references/evidence.md`. Read the full tool output, not a truncated preview.
+Run deterministic checks first wherever a tool exists: tests, linters, compilers, HTTP/DOI resolution, file-open, script arithmetic. Then apply the per-type checks in `references/evidence.md` when it is loaded. Read the full tool output, not a truncated preview.
 
 Unverifiable claims get a label, not a confident sentence:
 
@@ -78,11 +78,13 @@ Read the domain module before drafting; it defines the craft minimum.
 | Security | `references/domains/security.md` | Scope and version stated; each finding reproduced; severity has a stated basis. |
 | Legal, medical, financial | `references/domains/regulated.md` | Primary source, jurisdiction or population, and date for every rule, dose, and rate. |
 
-Prose gets four tests per paragraph: relocation (could the sentence sit in any document on this topic?), mechanism (can you name the causal path?), deletion (does the paragraph survive without it?), number (does every comparative adjective carry a figure, a range, or "unquantified" and why). Worked fixes: `references/anti-slop.md` when `humanizer` is absent; when it is loaded, it owns the rewrite.
+Domains stack; the stricter rule wins. `references/domains/regulated.md` and `references/domains/security.md` outrank the technical modules: a financial model takes its rate rule from the regulated module and its statistics from the analysis module. Name the modules in the brief.
+
+Prose per paragraph: relocation (could it sit in any document?), mechanism (name the causal path), deletion, number (a figure, a range, or "unquantified"). Worked fixes: `references/anti-slop.md` when `humanizer` is absent; when loaded, it owns the rewrite.
 
 ## 7. Phase 5 - Audit
 
-Delegate to a fresh verifier subagent when the runtime has one: give it the brief, the deliverable, and the raw sources, never your notes. Otherwise run the deterministic checks yourself and re-read raw output instead of grading from memory. A second pass cuts bias; it is not independent proof.
+Delegate to a fresh verifier subagent when the runtime has one: give it the brief, the deliverable, and the raw sources, never your notes. No subagent: run at least one deterministic check and read its raw output before scoring; with no runnable check, Accuracy cannot reach 3, and the contract says **self-assessed, no independent verifier**. A second pass cuts bias; it is not independent proof.
 
 Five dimensions, 0-3 each:
 
@@ -119,7 +121,7 @@ End every deliverable with the four-block contract:
 
 ```text
 Assumptions: what was inferred, and what would change if wrong.
-Verification: V/S/A/U summary plus the deterministic checks run; name every A and any advisory U.
+Verification: V/S/A/U summary plus the deterministic checks run; name every A and any advisory U; say when the audit was self-assessed.
 Limitations: what this does not cover, paywalled or unverified scope, and why it matters.
 Next check: the single most useful verification the reader should run.
 ```
