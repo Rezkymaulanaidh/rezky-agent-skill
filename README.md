@@ -174,3 +174,6 @@ The project is provided "as is", without warranty of any kind. You use and adapt
 ## Author
 
 Rezkymaulanaidh
+
+## Idk
+View the source repository on [GitHub (Rezkymaulanaidh/rezky-agent-skill)](https://github.com).
