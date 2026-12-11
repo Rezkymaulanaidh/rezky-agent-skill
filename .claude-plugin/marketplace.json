@@ -1,0 +1,32 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "rezky-agent-skill",
+  "owner": {
+    "name": "Rezkymaulanaidh"
+  },
+  "metadata": {
+    "description": "Quality gate for judged deliverables: activation gate, source tiers with deterministic verification, domain craft minimums, 0-3 rubric with 8 hard fails, bounded fix loop, and 4-block output contract.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "rezky-agent-skill",
+      "description": "Quality gate for judged deliverables: papers, reports, slides, spreadsheets, multi-file code, analysis. Adds an activation gate, source tiers with deterministic verification, domain craft minimums, a 0-3 rubric with 8 hard fails, a bounded fix loop, and a 4-block output contract.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "license": "MIT",
+      "repository": "https://github.com/Rezkymaulanaidh/rezky-agent-skill",
+      "keywords": [
+        "quality-gate",
+        "verification",
+        "rubric",
+        "evidence",
+        "research",
+        "code-review"
+      ]
+    }
+  ]
+}
