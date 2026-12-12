@@ -16,9 +16,12 @@ Five phases. Four labels. One scorecard. No vibes-based "looks good to me".
 [![Issues](https://img.shields.io/github/issues/Rezkymaulanaidh/rezky-agent-skill?style=flat-square&color=8b949e&label=issues)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/issues)
 
 <!-- ── Quality gates (dynamic — jangan static "passing") ──── -->
-[![CI](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/ci.yml)
-[![Validate](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/ci.yml?style=flat-square&label=validate&logo=checkmarx&logoColor=white)](./scripts/validate.py)
-[![Tests](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/ci.yml?style=flat-square&label=tests&logo=pytest&logoColor=white)](./tests)
+[![CI](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/validate.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/validate.yml)
+[![Validate](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/validate.yml?style=flat-square&label=validate&logo=checkmarx&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/validate.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/validate.yml?style=flat-square&label=tests&logo=pytest&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/validate.yml)
+<!-- ── Anti-slop verification ─────────────────────────────── -->
+[![AI slop score](https://badges.scanaislop.com/score/Rezkymaulanaidh/rezky-agent-skill.svg)](https://scanaislop.com/Rezkymaulanaidh/rezky-agent-skill)
+[![Anti-slop enforced](https://img.shields.io/badge/anti--slop-enforced-6e40c9?style=flat-square&logo=probot&logoColor=white)](./references/anti-slop.md)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Node](https://img.shields.io/badge/node-22.20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
