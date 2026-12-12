@@ -4,11 +4,16 @@ description: Tool-gated quality for work someone else will grade.
 url: "https://rezkymaulanaidh.github.io"
 baseurl: "/rezky-agent-skill" # Wajib diisi untuk project site
 
-# Pilihan Tema
-remote_theme: just-the-docs/just-the-docs
-# atau
-# remote_theme: mmistakes/minimal-mistakes
+# Tentukan tema pilihanmu
+theme: minima # atau jekyll-theme-cayman, dll.
+# atau remote_theme: just-the-docs/just-the-docs
 
-# Plugin wajib untuk remote_theme di GitHub Pages
+# Aktifkan plugin
 plugins:
-  - jekyll-remote-theme
+  - jekyll-readme-index
+
+# Konfigurasi opsional
+readme_index:
+  enabled: true
+  remove_originals: false # Set true jika tidak ingin file README.md asli ikut ter-publish
+  with_frontmatter: false
