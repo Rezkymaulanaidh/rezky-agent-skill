@@ -1,14 +1,41 @@
 <meta name="google-site-verification" content="dmNA2RnVaGzkrGx5AFo-eMTcRpkwnyXmX1HYhjG_oIs" />
 
-# Rezky Agent Skill (RAS)
+<div align="center">
 
-[![aislop](https://badges.scanaislop.com/score/Rezkymaulanaidh/rezky-agent-skill.svg)](https://scanaislop.com/Rezkymaulanaidh/rezky-agent-skill)
-[![License: MIT](https://shields.io/badge/License-MIT-blue.svg?style=flat
-  )](https://opensource.org)
-[![GitHub stars](https://shields.io)](https://github.com)
-[![GitHub last commit](https://shields.io)](https://github.com)
-[![Works With](https://shields.io)](#install)
-[![Validation CI](https://github.com<NAMA_FILE_WORKFLOW>.yml/badge.svg)](https://github.com)
+# Rezky Agent Skill
+
+**Tool-gated quality for work someone else will grade.**
+Five phases. Four labels. One scorecard. No vibes-based "looks good to me".
+
+<!-- ── Identity ───────────────────────────────────────────── -->
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square&logo=opensourceinitiative&logoColor=white)](./LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Rezkymaulanaidh/rezky-agent-skill?style=flat-square&color=2ea44f&label=release)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/releases)
+[![Stars](https://img.shields.io/github/stars/Rezkymaulanaidh/rezky-agent-skill?style=flat-square&color=e3b341&label=stars)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/stargazers)
+[![Forks](https://img.shields.io/github/forks/Rezkymaulanaidh/rezky-agent-skill?style=flat-square&color=8b949e&label=forks)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/network/members)
+[![Last commit](https://img.shields.io/github/last-commit/Rezkymaulanaidh/rezky-agent-skill?style=flat-square&color=8b949e&label=last%20commit)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/commits/main)
+[![Issues](https://img.shields.io/github/issues/Rezkymaulanaidh/rezky-agent-skill?style=flat-square&color=8b949e&label=issues)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/issues)
+
+<!-- ── Quality gates (dynamic — jangan static "passing") ──── -->
+[![CI](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/ci.yml)
+[![Validate](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/ci.yml?style=flat-square&label=validate&logo=checkmarx&logoColor=white)](./scripts/validate.py)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/ci.yml?style=flat-square&label=tests&logo=pytest&logoColor=white)](./tests)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Node](https://img.shields.io/badge/node-22.20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+
+<!-- ── Runtime compatibility ──────────────────────────────── -->
+[![Agent Skill](https://img.shields.io/badge/format-SKILL.md-6e40c9?style=flat-square&logo=markdown&logoColor=white)](./SKILL.md)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-d97757?style=flat-square&logo=anthropic&logoColor=white)](#-kompatibilitas-runtime)
+[![OpenCode](https://img.shields.io/badge/OpenCode-compatible-1f6feb?style=flat-square&logo=terminal&logoColor=white)](#-kompatibilitas-runtime)
+[![Codex](https://img.shields.io/badge/Codex-compatible-412991?style=flat-square&logo=openai&logoColor=white)](#-kompatibilitas-runtime)
+[![Cursor](https://img.shields.io/badge/Cursor-compatible-000000?style=flat-square&logo=cursor&logoColor=white)](#-kompatibilitas-runtime)
+
+<!-- ── Community & governance ─────────────────────────────── -->
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square&logo=git&logoColor=white)](./CONTRIBUTING.md)
+[![Contributing](https://img.shields.io/badge/contributing-guide-2ea44f?style=flat-square&logo=readthedocs&logoColor=white)](./CONTRIBUTING.md)
+[![Code of Conduct](https://img.shields.io/badge/code%20of%20conduct-2ea44f?style=flat-square&logo=contributorcovenant&logoColor=white)](./CODE_OF_CONDUCT.md)
+[![Security](https://img.shields.io/badge/security-policy-2ea44f?style=flat-square&logo=shieldsdotio&logoColor=white)](./SECURITY.md)
+
+</div>
 
 An agent skill (formerly Deep Craft Studio) for work that will be judged: research papers, reports, articles, slide decks, spreadsheets, multi-file code, and data analysis. It turns "be thorough" into tool-based checks on the deliverable, second-pass review hooks, and gates that can fail. The repository's own CI adds structural checks on the skill package (`scripts/validate.py`).
 
