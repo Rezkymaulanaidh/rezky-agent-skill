@@ -19,6 +19,7 @@ Five phases. Four labels. One scorecard. No vibes-based "looks good to me".
 [![CI](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/validate.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/validate.yml)
 [![Validate](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/validate.yml?style=flat-square&label=validate&logo=checkmarx&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/validate.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Rezkymaulanaidh/rezky-agent-skill/validate.yml?style=flat-square&label=tests&logo=pytest&logoColor=white)](https://github.com/Rezkymaulanaidh/rezky-agent-skill/actions/workflows/validate.yml)
+[![spruce](https://gh-spruce.vercel.app/api/badge?repo=Rezkymaulanaidh/rezky-agent-skill)](https://gh-spruce.vercel.app/u/Rezkymaulanaidh)
 <!-- ── Anti-slop verification ─────────────────────────────── -->
 [![AI slop score](https://badges.scanaislop.com/score/Rezkymaulanaidh/rezky-agent-skill.svg)](https://scanaislop.com/Rezkymaulanaidh/rezky-agent-skill)
 [![Anti-slop enforced](https://img.shields.io/badge/anti--slop-enforced-6e40c9?style=flat-square&logo=probot&logoColor=white)](./references/anti-slop.md)
