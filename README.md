@@ -2,6 +2,13 @@
 
 # Rezky Agent Skill (RAS)
 
+[![aislop](https://badges.scanaislop.com/score/Rezkymaulanaidh/rezky-agent-skill.svg)](https://scanaislop.com/Rezkymaulanaidh/rezky-agent-skill)
+[![License: MIT](https://shields.io)](https://opensource.org)
+[![GitHub stars](https://shields.io)](https://github.com)
+[![GitHub last commit](https://shields.io)](https://github.com)
+[![Works With](https://shields.io)](#install)
+[![Validation CI](https://github.com<NAMA_FILE_WORKFLOW>.yml/badge.svg)](https://github.com)
+
 An agent skill (formerly Deep Craft Studio) for work that will be judged: research papers, reports, articles, slide decks, spreadsheets, multi-file code, and data analysis. It turns "be thorough" into tool-based checks on the deliverable, second-pass review hooks, and gates that can fail. The repository's own CI adds structural checks on the skill package (`scripts/validate.py`).
 
 RAS follows the Agent Skills format (a folder with `SKILL.md`). Claude Code, OpenCode, Codex, and Cursor each read it from the paths in the install table below. Paths were checked against the [Claude Code](https://code.claude.com/docs/en/skills), [OpenCode](https://opencode.ai/docs/skills), [Codex](https://developers.openai.com/codex/skills), and [Cursor](https://cursor.com/docs/skills) docs in December 2026; re-check them if an install does not show up.
