@@ -3,7 +3,8 @@
 # Rezky Agent Skill (RAS)
 
 [![aislop](https://badges.scanaislop.com/score/Rezkymaulanaidh/rezky-agent-skill.svg)](https://scanaislop.com/Rezkymaulanaidh/rezky-agent-skill)
-[![License: MIT](https://shields.io)](https://opensource.org)
+[![License: MIT](https://shields.io/badge/License-MIT-blue.svg?style=flat
+  )](https://opensource.org)
 [![GitHub stars](https://shields.io)](https://github.com)
 [![GitHub last commit](https://shields.io)](https://github.com)
 [![Works With](https://shields.io)](#install)
