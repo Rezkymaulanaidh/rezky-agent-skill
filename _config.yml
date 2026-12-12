@@ -1,0 +1,14 @@
+# Identitas Situs
+title: Rezky Agent Skill
+description: Tool-gated quality for work someone else will grade.
+url: "https://rezkymaulanaidh.github.io"
+baseurl: "/rezky-agent-skill" # Wajib diisi untuk project site
+
+# Pilihan Tema
+remote_theme: just-the-docs/just-the-docs
+# atau
+# remote_theme: mmistakes/minimal-mistakes
+
+# Plugin wajib untuk remote_theme di GitHub Pages
+plugins:
+  - jekyll-remote-theme
