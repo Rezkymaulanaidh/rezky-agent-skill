@@ -83,7 +83,10 @@ def cmd_check(root: Path) -> int:
         for error in errors:
             print(f"error: {error}")
         return 1
-    tiers = {tier: sum(1 for case in cases if case["expected_tier"] == tier) for tier in TIERS}
+    tiers = {
+        tier: sum(1 for case in cases if case["expected_tier"] == tier)
+        for tier in TIERS
+    }
     print(f"ok: {len(cases)} cases; " + ", ".join(f"{k}={v}" for k, v in tiers.items()))
     return 0
 
@@ -118,7 +121,9 @@ def cmd_show(root: Path, case_id: str) -> int:
     return 1
 
 
-def cmd_record(root: Path, case_id: str, result: str, passed: int, total: int, notes: str) -> int:
+def cmd_record(
+    root: Path, case_id: str, result: str, passed: int, total: int, notes: str
+) -> int:
     cases = {case["id"]: case for case in load_cases(root)}
     if case_id not in cases:
         print(f"error: unknown case {case_id!r}")
@@ -198,7 +203,9 @@ def main(argv: list[str] | None = None) -> int:
             if not args.result:
                 print("error: --record requires --result pass|fail")
                 return 1
-            return cmd_record(root, args.record, args.result, args.passed, args.total, args.notes)
+            return cmd_record(
+                root, args.record, args.result, args.passed, args.total, args.notes
+            )
     except FileNotFoundError as exc:
         print(f"error: {exc}")
         return 1
