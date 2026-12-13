@@ -38,6 +38,7 @@
   <img alt="Works with OpenCode" src="https://img.shields.io/badge/OpenCode-supported-111111?style=flat-square">
   <img alt="Works with Codex" src="https://img.shields.io/badge/Codex-supported-111111?style=flat-square">
   <img alt="Works with Cursor" src="https://img.shields.io/badge/Cursor-supported-111111?style=flat-square">
+  <a href="https://www.skills.sh/rezkymaulanaidh/rezky-agent-skill"><img alt="Listed on skills.sh" src="https://img.shields.io/badge/skills.sh-listed-000000?style=flat-square"></a>
 </p>
 
 ---
@@ -241,6 +242,7 @@ A narrower skill wins on its own subject. This skill wins on evidence, completen
 .
 ├── SKILL.md                     entry point and the five phases
 ├── README.md
+├── skills.sh.json               skills.sh repository page grouping
 ├── VERSION
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md

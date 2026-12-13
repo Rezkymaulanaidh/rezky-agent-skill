@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Quality gate",
+      "description": "One skill for evidence-checked work that another person will grade, publish, or ship.",
+      "skills": [
+        "rezky-agent-skill"
+      ]
+    }
+  ]
+}
