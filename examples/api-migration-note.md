@@ -48,7 +48,9 @@ def load_plugins(group: str = "mycli.plugins") -> dict[str, object]:
         try:
             loaded[ep.name] = ep.load()
         except Exception as exc:
-            raise RuntimeError(f"Failed to load plugin {ep.name!r} ({ep.value})") from exc
+            raise RuntimeError(
+                f"Failed to load plugin {ep.name!r} ({ep.value})"
+            ) from exc
     return loaded
 ```
 

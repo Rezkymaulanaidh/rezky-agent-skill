@@ -40,7 +40,9 @@ WEIGHTS = [
 ]
 
 
-def skill_text(name: str, description: str | None = None, fails: list[str] | None = None) -> str:
+def skill_text(
+    name: str, description: str | None = None, fails: list[str] | None = None
+) -> str:
     description = description or (
         "Use for judged deliverables with claims. Skip typos, lookups, and mechanical edits."
     )
@@ -189,7 +191,10 @@ class Fixture(unittest.TestCase):
 
     def build(self, fails: list[str] | None = None) -> None:
         case_list = cases()
-        self.write("LICENSE", "MIT License\n\nCopyright (c) 2026 Test\n\nPermission is hereby granted, free of charge.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\".\n")
+        self.write(
+            "LICENSE",
+            'MIT License\n\nCopyright (c) 2026 Test\n\nPermission is hereby granted, free of charge.\n\nTHE SOFTWARE IS PROVIDED "AS IS".\n',
+        )
         self.write("SKILL.md", skill_text(self.name, fails=fails))
         self.write("README.md", readme_text([case["id"] for case in case_list]))
         self.write("assets/scorecard.md", scorecard_text(fails=fails))
@@ -207,7 +212,9 @@ class Fixture(unittest.TestCase):
         self.write("CHANGELOG.md", "# Changelog\n\n## 2.0.0\n\n- Rewrite.\n")
         self.write(
             ".claude-plugin/marketplace.json",
-            json.dumps({"metadata": {"version": "2.0.0"}, "plugins": [{"license": "MIT"}]}),
+            json.dumps(
+                {"metadata": {"version": "2.0.0"}, "plugins": [{"license": "MIT"}]}
+            ),
         )
         self.write(".gitignore", ".ras/\n")
         self.write(
@@ -215,7 +222,10 @@ class Fixture(unittest.TestCase):
             "run: python3 scripts/validate.py\nrun: python3 -m unittest\nrun: python3 scripts/eval_run.py --check\n",
         )
         self.write("evals/cases.json", json.dumps(case_list))
-        self.write("evals/README.md", "# Evals\n\n" + "\n".join(case["id"] for case in case_list))
+        self.write(
+            "evals/README.md",
+            "# Evals\n\n" + "\n".join(case["id"] for case in case_list),
+        )
 
     def run_validate(self) -> tuple[int, str]:
         buffer = io.StringIO()
@@ -262,7 +272,9 @@ class SkillTests(Fixture):
 
     def test_tier_missing(self) -> None:
         self.build()
-        text = (self.root / "SKILL.md").read_text().replace("| **Light** | Small |\n", "")
+        text = (
+            (self.root / "SKILL.md").read_text().replace("| **Light** | Small |\n", "")
+        )
         self.write("SKILL.md", text)
         code, output = self.run_validate()
         self.assertEqual(code, 1)
@@ -270,7 +282,11 @@ class SkillTests(Fixture):
 
     def test_heading_sequence(self) -> None:
         self.build()
-        text = (self.root / "SKILL.md").read_text().replace("## 3. Phase 1 - Scope", "## 4. Phase 1 - Scope")
+        text = (
+            (self.root / "SKILL.md")
+            .read_text()
+            .replace("## 3. Phase 1 - Scope", "## 4. Phase 1 - Scope")
+        )
         self.write("SKILL.md", text)
         code, output = self.run_validate()
         self.assertEqual(code, 1)
@@ -286,7 +302,10 @@ class SkillTests(Fixture):
 
     def test_description_over_platform_limit_warns(self) -> None:
         self.build()
-        self.write("SKILL.md", skill_text(self.name, description="Use it. Skip it. " + "x" * 1100))
+        self.write(
+            "SKILL.md",
+            skill_text(self.name, description="Use it. Skip it. " + "x" * 1100),
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 0)
         self.assertIn("truncate", output)
@@ -295,7 +314,11 @@ class SkillTests(Fixture):
 class ParityTests(Fixture):
     def test_weight_drift(self) -> None:
         self.build()
-        text = (self.root / "SKILL.md").read_text().replace("| Accuracy | 30 |", "| Accuracy | 40 |")
+        text = (
+            (self.root / "SKILL.md")
+            .read_text()
+            .replace("| Accuracy | 30 |", "| Accuracy | 40 |")
+        )
         self.write("SKILL.md", text)
         code, output = self.run_validate()
         self.assertEqual(code, 1)
@@ -344,21 +367,30 @@ class ParityTests(Fixture):
 class CoverageTests(Fixture):
     def test_orphan_domain(self) -> None:
         self.build()
-        self.write("references/domains/unused.md", "# Unused\n\n## 1. X\n\n## Failure modes\n\n## Delivery checks\n" + "x" * 1600)
+        self.write(
+            "references/domains/unused.md",
+            "# Unused\n\n## 1. X\n\n## Failure modes\n\n## Delivery checks\n"
+            + "x" * 1600,
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("not named", output)
 
     def test_thin_domain(self) -> None:
         self.build()
-        self.write("references/domains/academic.md", "# Academic\n\n## 1. X\n\nFailure modes\n\nDelivery checks\n")
+        self.write(
+            "references/domains/academic.md",
+            "# Academic\n\n## 1. X\n\nFailure modes\n\nDelivery checks\n",
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("too thin", output)
 
     def test_domain_without_checks(self) -> None:
         self.build()
-        self.write("references/domains/academic.md", "# Academic\n\n## 1. X\n\n" + "x" * 1600)
+        self.write(
+            "references/domains/academic.md", "# Academic\n\n## 1. X\n\n" + "x" * 1600
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("Failure modes", output)
@@ -367,40 +399,57 @@ class CoverageTests(Fixture):
 class LinkTests(Fixture):
     def test_broken_link(self) -> None:
         self.build()
-        self.write("README.md", (self.root / "README.md").read_text() + "\n[bad](missing.md)\n")
+        self.write(
+            "README.md", (self.root / "README.md").read_text() + "\n[bad](missing.md)\n"
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("broken link", output)
 
     def test_missing_anchor(self) -> None:
         self.build()
-        self.write("README.md", (self.root / "README.md").read_text() + "\n[bad](SKILL.md#nope)\n")
+        self.write(
+            "README.md",
+            (self.root / "README.md").read_text() + "\n[bad](SKILL.md#nope)\n",
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("missing anchor", output)
 
     def test_valid_anchor(self) -> None:
         self.build()
-        self.write("README.md", (self.root / "README.md").read_text() + "\n[ok](SKILL.md#the-loop)\n")
+        self.write(
+            "README.md",
+            (self.root / "README.md").read_text() + "\n[ok](SKILL.md#the-loop)\n",
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 0, output)
 
     def test_link_escape(self) -> None:
         self.build()
-        self.write("README.md", (self.root / "README.md").read_text() + "\n[out](../../etc/passwd)\n")
+        self.write(
+            "README.md",
+            (self.root / "README.md").read_text() + "\n[out](../../etc/passwd)\n",
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("escapes", output)
 
     def test_code_fence_ignored(self) -> None:
         self.build()
-        self.write("README.md", (self.root / "README.md").read_text() + "\n```\n[bad](missing.md)\n```\n")
+        self.write(
+            "README.md",
+            (self.root / "README.md").read_text() + "\n```\n[bad](missing.md)\n```\n",
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 0, output)
 
     def test_backticked_missing_path(self) -> None:
         self.build()
-        self.write("README.md", (self.root / "README.md").read_text() + "\n`references/nope.md`\n")
+        self.write(
+            "README.md",
+            (self.root / "README.md").read_text() + "\n`references/nope.md`\n",
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("broken link", output)
@@ -408,7 +457,10 @@ class LinkTests(Fixture):
 
 class ExampleTests(Fixture):
     def example(self, contract: str, tail: str = "") -> None:
-        self.write("examples/sample.md", "# Sample\n\nText.\n\n```text\n" + contract + "```\n" + tail)
+        self.write(
+            "examples/sample.md",
+            "# Sample\n\nText.\n\n```text\n" + contract + "```\n" + tail,
+        )
 
     def test_valid_example(self) -> None:
         self.build()
@@ -422,14 +474,18 @@ class ExampleTests(Fixture):
 
     def test_temp_path(self) -> None:
         self.build()
-        self.example("Assumptions: /tmp/ras-x.\nVerification: B.\nLimitations: C.\nNext check: D.\n")
+        self.example(
+            "Assumptions: /tmp/ras-x.\nVerification: B.\nLimitations: C.\nNext check: D.\n"
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("scratch path", output)
 
     def test_wrong_order(self) -> None:
         self.build()
-        self.example("Verification: B.\nAssumptions: A.\nLimitations: C.\nNext check: D.\n")
+        self.example(
+            "Verification: B.\nAssumptions: A.\nLimitations: C.\nNext check: D.\n"
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("out of order", output)
@@ -482,7 +538,9 @@ class EvalTests(Fixture):
         self.build()
         data = [case for case in cases() if case["expected_tier"] != "deep"]
         extras = []
-        for index, case in enumerate([c for c in cases() if c["expected_tier"] != "deep"][:6]):
+        for index, case in enumerate(
+            [c for c in cases() if c["expected_tier"] != "deep"][:6]
+        ):
             clone = dict(case)
             clone["id"] = f"extra-{index}"
             extras.append(clone)
@@ -531,7 +589,9 @@ class DocsTests(Fixture):
         self.build()
         self.write(
             ".claude-plugin/marketplace.json",
-            json.dumps({"metadata": {"version": "1.0.0"}, "plugins": [{"license": "MIT"}]}),
+            json.dumps(
+                {"metadata": {"version": "1.0.0"}, "plugins": [{"license": "MIT"}]}
+            ),
         )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
@@ -546,7 +606,9 @@ class DocsTests(Fixture):
 
     def test_workflow_missing_eval(self) -> None:
         self.build()
-        self.write(".github/workflows/validate.yml", "run: python3 scripts/validate.py\n")
+        self.write(
+            ".github/workflows/validate.yml", "run: python3 scripts/validate.py\n"
+        )
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("eval_run.py", output)
@@ -564,7 +626,13 @@ class MainTests(Fixture):
     def test_eval_runner_check(self) -> None:
         self.build()
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "eval_run.py"), "--root", str(self.root), "--check"],
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "eval_run.py"),
+                "--root",
+                str(self.root),
+                "--check",
+            ],
             capture_output=True,
             text=True,
         )

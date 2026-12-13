@@ -115,7 +115,10 @@ def parse_frontmatter(block: str) -> dict[str, str]:
 
 
 def headings(text: str) -> list[str]:
-    return [m.group(1).strip() for m in re.finditer(r"^#{1,6}\s+(.+?)\s*$", text, re.MULTILINE)]
+    return [
+        m.group(1).strip()
+        for m in re.finditer(r"^#{1,6}\s+(.+?)\s*$", text, re.MULTILINE)
+    ]
 
 
 def slug(title: str) -> str:
@@ -177,7 +180,11 @@ def check_license(root: Path, report: Report) -> None:
     text = read(path)
     if not text.startswith(CANONICAL_LICENSE_PREFIX):
         report.error("LICENSE: must start with the MIT license text")
-    for phrase in ("Permission is hereby granted", "THE SOFTWARE IS PROVIDED", "MIT License"):
+    for phrase in (
+        "Permission is hereby granted",
+        "THE SOFTWARE IS PROVIDED",
+        "MIT License",
+    ):
         if phrase not in text:
             report.error(f"LICENSE: missing phrase {phrase!r}")
     if "Copyright (c) 2026" not in text:
@@ -216,9 +223,14 @@ def check_skill(root: Path, report: Report) -> None:
         report.error("SKILL.md: body is empty")
     size = len(text.encode("utf-8"))
     if size > SKILL_WARN_BYTES:
-        report.warn(f"SKILL.md: {size} bytes; large always-loaded cost, consider moving detail")
+        report.warn(
+            f"SKILL.md: {size} bytes; large always-loaded cost, consider moving detail"
+        )
     for tier in TIERS:
-        if f"**{tier.capitalize()}**" not in body and f"**{tier.capitalize()}**" not in text:
+        if (
+            f"**{tier.capitalize()}**" not in body
+            and f"**{tier.capitalize()}**" not in text
+        ):
             report.error(f"SKILL.md: tier {tier!r} is not defined in section 1")
 
 
@@ -292,19 +304,27 @@ def check_parity(root: Path, report: Report) -> None:
 
     numbers = [int(match.group(1)) for match in HEADING.finditer(skill)]
     if numbers != list(range(1, len(numbers) + 1)):
-        report.error(f"SKILL.md: headings must be numbered 1..N in order, found {numbers}")
+        report.error(
+            f"SKILL.md: headings must be numbered 1..N in order, found {numbers}"
+        )
 
     skill_weights = parse_weight_table(skill)
     card_weights = parse_weight_table(scorecard)
     if skill_weights != DIMENSIONS:
-        report.error(f"SKILL.md: dimension weights must be {DIMENSIONS}, found {skill_weights}")
+        report.error(
+            f"SKILL.md: dimension weights must be {DIMENSIONS}, found {skill_weights}"
+        )
     if card_weights != DIMENSIONS:
-        report.error(f"assets/scorecard.md: weights must be {DIMENSIONS}, found {card_weights}")
+        report.error(
+            f"assets/scorecard.md: weights must be {DIMENSIONS}, found {card_weights}"
+        )
 
     skill_fails = bullets(extract_section(skill, 7))
     card_fails = bullets(extract_named(scorecard, "Hard fails"))
     if len(skill_fails) != HARD_FAIL_COUNT:
-        report.error(f"SKILL.md: expected {HARD_FAIL_COUNT} hard fails, found {len(skill_fails)}")
+        report.error(
+            f"SKILL.md: expected {HARD_FAIL_COUNT} hard fails, found {len(skill_fails)}"
+        )
     if skill_fails and card_fails and skill_fails != card_fails:
         report.error("SKILL.md and assets/scorecard.md: hard-fail wording differs")
 
@@ -346,7 +366,9 @@ def check_coverage(root: Path, report: Report) -> None:
         if rel.startswith("references/domains/") and path.suffix == ".md":
             report.error(f"{rel}: domain module is not named in SKILL.md or README.md")
         else:
-            report.error(f"{rel}: orphan file, not named by path in SKILL.md or README.md")
+            report.error(
+                f"{rel}: orphan file, not named by path in SKILL.md or README.md"
+            )
 
     for path in sorted((root / "references" / "domains").glob("*.md")):
         text = read(path)
@@ -456,7 +478,9 @@ def check_docs(root: Path, report: Report) -> None:
                 report.error(f"marketplace.json: invalid JSON: {exc}")
             else:
                 if data.get("metadata", {}).get("version") != version:
-                    report.error("marketplace.json: metadata.version does not match VERSION")
+                    report.error(
+                        "marketplace.json: metadata.version does not match VERSION"
+                    )
                 licenses = {
                     plugin.get("license")
                     for plugin in data.get("plugins", [])
@@ -515,7 +539,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{len(report.errors)} error(s), {len(report.warnings)} warning(s)")
         return 1
     if not args.quiet:
-        print(f"ok: structure, links, parity, modules, examples, evals ({len(report.warnings)} warning(s))")
+        print(
+            f"ok: structure, links, parity, modules, examples, evals ({len(report.warnings)} warning(s))"
+        )
     return 0
 
 
