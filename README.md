@@ -327,7 +327,3 @@ Semantic versioning. `VERSION` is the source of truth, `CHANGELOG.md` records wh
 MIT. See [`LICENSE`](LICENSE).
 
 Written by Rezky Maulana. The repository was built with AI assistance and reviewed by a human; the disclosure is deliberate.
-
-## Idk
-
-[github.com](https://github.com)
