@@ -5,7 +5,7 @@ url: "https://rezkymaulanaidh.github.io"
 baseurl: "/rezky-agent-skill" # Wajib diisi untuk project site
 
 # Tentukan tema pilihanmu
-theme: minima # atau jekyll-theme-cayman, dll.
+theme: jekyll-theme-cayman # atau jekyll-theme-cayman, dll.
 # atau remote_theme: just-the-docs/just-the-docs
 
 # Aktifkan plugin
