@@ -14,6 +14,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <a href="https://www.python.org/"><img alt="Python 3.10 to 3.13" src="https://img.shields.io/badge/python-3.10%20%7C%203.13-3776ab?style=flat-square&logo=python&logoColor=white"></a>
   <a href="https://agents.md/"><img alt="Agent Skills layout" src="https://img.shields.io/badge/format-Agent%20Skills-6f42c1?style=flat-square"></a>
+  <a href="https://scanaislop.com/Rezkymaulanaidh/rezky-agent-skill"><img alt="aislop score" src="https://badges.scanaislop.com/score/Rezkymaulanaidh/rezky-agent-skill.svg"></a>
 </p>
 
 <p align="center">

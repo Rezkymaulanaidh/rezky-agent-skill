@@ -2,6 +2,18 @@
 
 All notable changes to this skill. The format follows Keep a Changelog; the version follows Semantic Versioning. The current version is in `VERSION`.
 
+## Unreleased
+
+### Added
+
+- aislop score badge in the README.
+
+### Fixed
+
+- Split shared parsing helpers into `scripts/ras_common.py` so `scripts/validate.py` stays under the file-size rule.
+- Replaced chained `.get(..., {})` defaults with explicit type checks in the marketplace check.
+- Removed unused imports and applied ruff formatting to the scripts and tests.
+
 ## 2.0.0 - 2026-12-13
 
 A rewrite, not a patch. The old rules contradicted each other in ways that changed behaviour; this release replaces the model and keeps the file names and section numbers.
