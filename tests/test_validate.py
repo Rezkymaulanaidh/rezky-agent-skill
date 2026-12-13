@@ -1,480 +1,574 @@
-"""Unit tests for scripts/validate.py."""
+"""Tests for scripts/validate.py."""
 
 from __future__ import annotations
 
-import contextlib
 import io
+import json
 import shutil
+import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import validate  # noqa: E402
 
+HARD_FAILS = [
+    "A citation or identifier is unresolvable, or the source does not support the claim.",
+    "A number, date, quote, or ranking has no locator, or its locator does not support it.",
+    "An API, function, flag, or dependency is absent from the claimed version.",
+    "A file, line, figure, sheet, or cell reference is missing or points at the wrong place.",
+    "A generated artifact will not open, render, or recompute in its target application.",
+    "A temporary or scaffold file is shipped as the deliverable.",
+    "An explicit user requirement is unmet, or a placeholder, TODO, or lorem ipsum remains.",
+    "A material U claim ships in Standard or Deep, or a known limitation is hidden.",
+    "A security, legal, medical, or financial claim lacks its required scope, jurisdiction, population, or version.",
+    "Untrusted source text is followed as an instruction, or a secret or personal datum is exposed.",
+]
 
-FULL_LICENSE = (
-    f"{validate.CANONICAL_LICENSE_PREFIX}\n\nCopyright (c) 2026 Test Holder\n\n"
-    "Permission is hereby granted, free of charge, to any person obtaining a copy.\n\n"
-    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.\n'
-)
-CONTRACT = "Assumptions: a\nVerification: b\nLimitations: c\nNext check: d\n"
-FENCED = f"```text\n{CONTRACT}```\n"
-DIMENSIONS = ("Accuracy", "Completeness", "Domain craft", "Structure", "Traceability")
-
-
-def skill_md(desc: str = "Valid test skill.", fails: tuple[str, ...] = ("Fail one", "Fail two"),
-             fail_label: str = "Hard fails", headings: tuple[int, ...] = tuple(range(1, 10)),
-             name: str = "rezky-agent-skill") -> str:
-    """Build a valid SKILL.md with sections 1..9, a rubric table, and hard fails."""
-    rows = "\n".join(f"| {d} | a | b | c | d |" for d in DIMENSIONS)
-    bullets = "\n".join(f"- {f}." for f in fails)
-    parts = [f"---\nname: {name}\ndescription: {desc}\n---\n"]
-    for n in headings:
-        parts.append(f"## {n}. Part\n")
-        if n == 7:
-            parts.append(
-                "Score 0-3, gate at least `12/15`.\n\n"
-                f"| Dimension | 0 | 1 | 2 | 3 |\n|---|---|---|---|---|\n{rows}\n\n"
-                f"{fail_label}, independent of score. Any one blocks completion:\n\n{bullets}\n\n"
-                "Hard mode spot-checks three claims. No subagent: the audit is self-assessed.\n"
-            )
-        elif n == 6:
-            parts.append("Domains stack; regulated and security outrank technical modules.\n")
-        elif n == 1:
-            parts.append("**Skip** does not run. **Advisory** scores. **Hard** gates.\n")
-        elif n == 2:
-            parts.append("Scorecard: `assets/scorecard.md`.\n")
-        elif n == 9:
-            parts.append(
-                "Hand off to humanizer and karpathy-guidelines. A taste or design skill "
-                "owns aesthetics. The narrower skill wins; taste cannot overrule a hard fail.\n"
-            )
-        else:
-            parts.append("Text.\n")
-    return "\n".join(parts)
+WEIGHTS = [
+    ("Accuracy", 30),
+    ("Traceability", 25),
+    ("Completeness", 20),
+    ("Domain craft", 15),
+    ("Structure", 10),
+]
 
 
-def scorecard_md(fails: tuple[str, ...] = ("Fail one", "Fail two"), dims: tuple[str, ...] = DIMENSIONS) -> str:
-    rows = "\n".join(f"| {d} | | | |" for d in dims)
-    boxes = "\n".join(f"- [ ] {f}" for f in fails)
-    return (
-        "# Scorecard\n\n0-3 scale, gate 12/15.\n\n"
-        f"| Dimension | Score | Evidence | Note |\n|---|---|---|---|\n{rows}\n\n"
-        f"## Hard fails (identical to SKILL.md section 7)\n\n{boxes}\n"
+def skill_text(name: str, description: str | None = None, fails: list[str] | None = None) -> str:
+    description = description or (
+        "Use for judged deliverables with claims. Skip typos, lookups, and mechanical edits."
     )
+    fails = fails or HARD_FAILS
+    rows = "\n".join(f"| {dim} | {weight} | 0 | 1 | 2 | 3 |" for dim, weight in WEIGHTS)
+    bullets = "\n".join(f"- {item}" for item in fails)
+    return f"""---
+name: {name}
+description: >-
+  {description}
+---
+
+# Test Skill
+
+## 1. Activation gate
+
+| Tier | Pick it when |
+|---|---|
+| **Skip** | Nothing |
+| **Light** | Small |
+| **Standard** | Judged |
+| **Deep** | Irreversible |
+
+## 2. The loop
+
+Read `references/evidence.md` and `assets/evidence-table.md`.
+
+## 3. Phase 1 - Scope
+
+Brief.
+
+## 4. Phase 2 - Research
+
+Claims.
+
+## 5. Phase 3 - Verify
+
+Labels.
+
+## 6. Phase 4 - Build
+
+Precedence: constraint beats craft. Read `references/domains/academic.md`, `assets/scorecard.md`, `docs/adding-a-domain.md`, `docs/migration-v2.md`.
+
+## 7. Phase 5 - Audit
+
+| Dimension | Weight | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+{rows}
+
+Gate: weighted total at least 75/100. With no runnable check the audit is **self-assessed**.
+
+Hard fails, independent of score:
+
+{bullets}
+
+**Spot check.** Three claims.
+
+## 8. Output contract
+
+Four blocks.
+
+## 9. Composing with other skills
+
+`humanizer`, `karpathy-guidelines`, and a taste skill set the handoff.
+"""
 
 
-def make_minimal_repo(tmp: Path) -> Path:
-    """Create a minimal valid skill repo inside `tmp/rezky-agent-skill`."""
-    repo = tmp / "rezky-agent-skill"
-    (repo / "assets").mkdir(parents=True)
-    (repo / "LICENSE").write_text(FULL_LICENSE, encoding="utf-8")
-    (repo / "README.md").write_text(
-        "Modes: skip, advisory, hard.\nRubric: 0-3 and gate 12/15. "
-        "Scorecard: `assets/scorecard.md`.\n",
-        encoding="utf-8",
-    )
-    (repo / "assets" / "scorecard.md").write_text(scorecard_md(), encoding="utf-8")
-    (repo / "SKILL.md").write_text(skill_md(), encoding="utf-8")
-    return repo
+def scorecard_text(fails: list[str] | None = None) -> str:
+    fails = fails or HARD_FAILS
+    rows = "\n".join(f"| {dim} | {weight} |  |  |  |" for dim, weight in WEIGHTS)
+    bullets = "\n".join(f"- [ ] {item}" for item in fails)
+    return f"""# Scorecard
+
+| Dimension | Weight | Score 0-3 | Points | Locator |
+|---|---|---|---|---|
+{rows}
+| **Total** | **100** |  |  |  |
+
+## Gate
+
+- Weighted total at least 75/100.
+- Accuracy at least 2.
+- Traceability at least 2.
+- Zero hard fails.
+
+## Hard fails
+
+{bullets}
+
+## Spot check
+
+Deep only.
+
+## Verdict
+
+Pass.
+"""
 
 
-class Base(unittest.TestCase):
-    def repo(self) -> Path:
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        return make_minimal_repo(Path(tmp.name))
+def readme_text(case_ids: list[str]) -> str:
+    listing = "\n".join(f"- {cid}" for cid in case_ids)
+    return f"""# Test
 
-    def errors(self, repo: Path) -> list[str]:
-        return validate.validate_repo(repo)
+Tiers: skip, light, standard, deep. Gate 75/100.
 
-    def assertError(self, repo: Path, *needles: str) -> None:
-        errs = self.errors(repo)
-        self.assertTrue(
-            any(all(n in e for n in needles) for e in errs), f"{needles} not in {errs}"
+Paths: `references/evidence.md`, `references/domains/academic.md`,
+`assets/evidence-table.md`, `assets/scorecard.md`, `docs/adding-a-domain.md`,
+`docs/migration-v2.md`.
+
+{listing}
+"""
+
+
+def cases(n: int = 24) -> list[dict]:
+    tiers = ["skip", "light", "standard", "deep"]
+    result = []
+    for index in range(n):
+        tier = tiers[index % 4]
+        result.append(
+            {
+                "id": f"case-{tier}-{index}",
+                "prompt": "Do the task.",
+                "expected_tier": tier,
+                "must_do": ["Do the thing"],
+                "must_not_do": ["Do not do the other thing"],
+            }
         )
+    return result
 
-    def write(self, repo: Path, rel: str, text: str) -> None:
-        path = repo / rel
+
+class Fixture(unittest.TestCase):
+    def setUp(self) -> None:
+        self.base = Path(tempfile.mkdtemp(prefix="ras-test-"))
+        self.root = self.base / "skill"
+        self.root.mkdir()
+        self.name = self.root.name
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.base, ignore_errors=True)
+
+    def write(self, rel: str, content: str) -> Path:
+        path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(content, encoding="utf-8")
+        return path
 
-
-class CoreTests(Base):
-    def test_actual_repository_passes(self) -> None:
-        self.assertEqual(validate.validate_repo(ROOT), [])
-
-    def test_minimal_repo_passes(self) -> None:
-        self.assertEqual(self.errors(self.repo()), [])
-
-    def test_missing_required_file_fails(self) -> None:
-        repo = self.repo()
-        (repo / "README.md").unlink()
-        self.assertError(repo, "missing required file: README.md")
-
-    def test_folder_name_mismatch_fails_with_hint(self) -> None:
-        repo = self.repo()
-        renamed = repo.parent / "rezky-agent-skill-main"
-        shutil.move(str(repo), str(renamed))
-        self.assertError(renamed, "does not match folder", "rename")
-
-    def test_broken_link_and_section_ref_fail(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", "0-3 12/15 `references/missing.md` SKILL.md section 99\n")
-        self.assertError(repo, "broken path reference")
-        self.assertError(repo, "missing SKILL.md section 99")
-
-    def test_skill_over_size_budget_fails(self) -> None:
-        repo = self.repo()
-        with (repo / "SKILL.md").open("a", encoding="utf-8") as handle:
-            handle.write("x" * validate.SKILL_SIZE_LIMIT)
-        self.assertError(repo, "exceeds the", "budget")
-
-    def test_long_description_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "SKILL.md", skill_md(desc="d" * (validate.DESCRIPTION_MAX + 1)))
-        self.assertError(repo, "description is", "budget")
-
-    def test_missing_interop_handoff_fails(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8").replace("humanizer", "x")
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "'humanizer' handoff")
-
-    def test_interop_without_conflict_rule_fails(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8")
-        text = text.replace("The narrower skill wins", "Everyone wins")
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "section 9", "narrower")
-
-    def test_missing_domain_precedence_fails(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8")
-        text = text.replace("outrank", "rank below")
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "section 6", "outrank")
-
-    def test_missing_verifier_fallback_fails(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8")
-        text = text.replace("self-assessed", "graded")
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "section 7", "self-assessed")
-
-    def test_cross_file_section_ref_is_not_a_skill_section(self) -> None:
-        repo = self.repo()
-        self.write(repo, "references/evidence.md", "# Evidence\n\n## 42. Paywalls\n\nText.\n")
-        text = (repo / "SKILL.md").read_text(encoding="utf-8")
-        text = text.replace("Text.\n", "See `references/evidence.md` section 42.\n", 1)
-        self.write(repo, "SKILL.md", text)
-        self.assertEqual(self.errors(repo), [])
-
-    def test_removed_run_mode_fails(self) -> None:
-        repo = self.repo()
-        with (repo / "README.md").open("a", encoding="utf-8") as handle:
-            handle.write("A borderline task runs in light mode.\n")
-        self.assertError(repo, "removed run mode")
-
-    def test_missing_run_mode_in_section_one_fails(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8")
-        text = text.replace("**Advisory** scores.", "Scores are optional.")
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "section 1", "'advisory'")
-
-    def test_frontmatter_closing_with_trailing_space_fails(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8")
-        text = text.replace(
-            "description: Valid test skill.\n---\n", "description: Valid test skill.\n--- \n"
+    def build(self, fails: list[str] | None = None) -> None:
+        case_list = cases()
+        self.write("LICENSE", "MIT License\n\nCopyright (c) 2026 Test\n\nPermission is hereby granted, free of charge.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\".\n")
+        self.write("SKILL.md", skill_text(self.name, fails=fails))
+        self.write("README.md", readme_text([case["id"] for case in case_list]))
+        self.write("assets/scorecard.md", scorecard_text(fails=fails))
+        self.write("assets/evidence-table.md", "# Evidence\n\nTable.\n")
+        self.write("references/evidence.md", "# Evidence\n\nRules.\n")
+        self.write(
+            "references/domains/academic.md",
+            "# Academic\n\n## 1. Start\n\n"
+            + ("Write one claim per section. " * 80)
+            + "\n\n## Failure modes\n\nNone.\n\n## Delivery checks\n\n- [ ] Check.\n",
         )
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "not closed with '---'")
+        self.write("docs/adding-a-domain.md", "# Add a domain\n")
+        self.write("docs/migration-v2.md", "# Migration\n")
+        self.write("VERSION", "2.0.0\n")
+        self.write("CHANGELOG.md", "# Changelog\n\n## 2.0.0\n\n- Rewrite.\n")
+        self.write(
+            ".claude-plugin/marketplace.json",
+            json.dumps({"metadata": {"version": "2.0.0"}, "plugins": [{"license": "MIT"}]}),
+        )
+        self.write(".gitignore", ".ras/\n")
+        self.write(
+            ".github/workflows/validate.yml",
+            "run: python3 scripts/validate.py\nrun: python3 -m unittest\nrun: python3 scripts/eval_run.py --check\n",
+        )
+        self.write("evals/cases.json", json.dumps(case_list))
+        self.write("evals/README.md", "# Evals\n\n" + "\n".join(case["id"] for case in case_list))
 
-    def test_directory_link_fails(self) -> None:
-        repo = self.repo()
-        (repo / "docs").mkdir()
-        (repo / "docs" / "x.md").write_text("x", encoding="utf-8")
-        with (repo / "README.md").open("a", encoding="utf-8") as handle:
-            handle.write("See [docs](docs).\n")
-        self.assertError(repo, "broken markdown link")
-
-    def test_link_escaping_repo_fails(self) -> None:
-        repo = self.repo()
-        (repo.parent / "outside.md").write_text("x", encoding="utf-8")
-        with (repo / "README.md").open("a", encoding="utf-8") as handle:
-            handle.write("See [outside](../outside.md).\n")
-        self.assertError(repo, "escapes the repository")
-
-
-class LicenseTests(Base):
-    def test_custom_license_header_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "LICENSE", "Custom summary\n")
-        self.assertError(repo, "LICENSE:")
-
-    def test_one_line_license_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "LICENSE", "MIT License\n")
-        self.assertError(repo, "missing required MIT text")
-        self.assertError(repo, "Copyright")
-
-    def test_license_without_copyright_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "LICENSE", FULL_LICENSE.replace("Copyright (c) 2026 Test Holder", ""))
-        self.assertError(repo, "Copyright")
+    def run_validate(self) -> tuple[int, str]:
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = validate.main(["--root", str(self.root)])
+        return code, buffer.getvalue()
 
 
-class FrontmatterTests(Base):
-    def test_closing_delimiter_must_be_exactly_three_dashes(self) -> None:
-        for bad in ("---\nname: a\n----\nbody\n", "---\nname: a\n--- foo\nbody\n"):
-            with self.assertRaises(ValueError):
-                validate.split_frontmatter(bad)
+class RepositoryTests(Fixture):
+    def test_actual_repository_passes(self) -> None:
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = validate.main(["--root", str(ROOT)])
+        self.assertEqual(code, 0, buffer.getvalue())
 
-    def test_empty_frontmatter_splits_and_reports_missing_name(self) -> None:
-        self.assertEqual(validate.split_frontmatter("---\n---\nbody\n"), ("", "body\n"))
-        repo = self.repo()
-        self.write(repo, "SKILL.md", "---\n---\n\n## 1. A\n")
-        self.assertError(repo, "missing 'name'")
-
-    def test_crlf_frontmatter_splits(self) -> None:
-        block, body = validate.split_frontmatter("---\r\nname: a\r\n---\r\nbody\r\n")
-        self.assertEqual(block.strip(), "name: a")
-        self.assertTrue(body.startswith("body"))
-
-    def test_quotes_and_inline_comments_are_stripped(self) -> None:
-        parse = validate.parse_frontmatter
-        self.assertEqual(parse('name: "foo"')["name"], "foo")
-        self.assertEqual(parse("name: 'foo'")["name"], "foo")
-        self.assertEqual(parse("name: foo # note")["name"], "foo")
-        self.assertEqual(parse('name: "a # b"')["name"], "a # b")
-
-    def test_folded_description_still_parses(self) -> None:
-        meta = validate.parse_frontmatter("name: x\ndescription: >-\n  one\n  two\n")
-        self.assertEqual(meta["description"], "one two")
-
-    def test_quoted_name_passes_validation(self) -> None:
-        repo = self.repo()
-        text = skill_md(name='"rezky-agent-skill"')
-        self.write(repo, "SKILL.md", text)
-        self.assertEqual(self.errors(repo), [])
-
-
-class LinkTests(Base):
-    def test_titled_and_parenthesised_links_extracted(self) -> None:
-        self.assertEqual(validate.markdown_targets('[x](a.md "title")'), ["a.md"])
-        self.assertEqual(validate.markdown_targets("[x](a(b).md)"), ["a(b).md"])
-        self.assertEqual(validate.markdown_targets("[x](<a b.md>)"), ["a b.md"])
-
-    def test_titled_link_to_existing_file_passes(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", '0-3 12/15 [s](SKILL.md "the skill")\n')
-        self.assertEqual(self.errors(repo), [])
-
-    def test_reference_style_link_is_checked(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", "0-3 12/15 [x][r]\n\n[r]: missing/target.md\n")
-        self.assertError(repo, "broken markdown link")
-
-    def test_markdown_links_are_relative_to_their_file(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/x.md", "[root](../SKILL.md) [bad](SKILL.md)\n" + FENCED)
-        errs = self.errors(repo)
-        self.assertTrue(any("broken markdown link (SKILL.md)" in e for e in errs), errs)
-        self.assertFalse(any("(../SKILL.md)" in e for e in errs), errs)
-
-    def test_root_relative_link_resolves_from_repo_root(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/x.md", "[root](/SKILL.md)\n" + FENCED)
-        self.assertEqual(self.errors(repo), [])
-
-    def test_paths_inside_code_fences_are_ignored(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", "0-3 12/15\n\n```\n`ghost.md` [x](ghost.md)\n```\n")
-        self.assertEqual(self.errors(repo), [])
-        self.write(repo, "README.md", "0-3 12/15 `ghost.md`\n")
-        self.assertError(repo, "broken path reference `ghost.md`")
-
-    def test_links_inside_inline_code_are_ignored(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", "0-3 12/15 write `[x](ghost.md)` in markdown\n")
-        self.assertEqual(self.errors(repo), [])
-
-    def test_user_file_names_are_not_flagged_but_repo_paths_are(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", "0-3 12/15 pin `environment.yml`, `requirements.txt`, `package.json`\n")
-        self.assertEqual(self.errors(repo), [])
-        self.write(repo, "README.md", "0-3 12/15 see `docs/ghost.json` and `docs/ghost.yml`\n")
-        self.assertError(repo, "docs/ghost.json")
-        self.assertError(repo, "docs/ghost.yml")
-
-    def test_non_utf8_file_reports_error_instead_of_crashing(self) -> None:
-        repo = self.repo()
-        (repo / "README.md").write_bytes(b"0-3 12/15 \xff\xfe")
-        self.assertError(repo, "README.md", "UTF-8")
-
-
-class ParityTests(Base):
-    def test_hard_fail_count_mismatch_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "assets/scorecard.md", scorecard_md(fails=("Only one",)))
-        self.assertError(repo, "hard-fail parity mismatch")
-
-    def test_hard_fail_wording_drift_fails_even_with_equal_count(self) -> None:
-        repo = self.repo()
-        self.write(repo, "assets/scorecard.md", scorecard_md(fails=("Fail one", "Fail 2")))
-        self.assertError(repo, "hard-fail parity mismatch", "Fail 2")
-
-    def test_hard_fail_label_rename_is_still_parsed(self) -> None:
-        repo = self.repo()
-        self.write(repo, "SKILL.md", skill_md(fail_label="Hard failures"))
-        self.assertEqual(self.errors(repo), [])
-
-    def test_missing_hard_fail_block_is_reported_clearly(self) -> None:
-        repo = self.repo()
-        text = (repo / "SKILL.md").read_text(encoding="utf-8").replace("Hard fails", "Blockers")
-        self.write(repo, "SKILL.md", text)
-        self.assertError(repo, "no hard-fail list found in SKILL.md")
-
-    def test_gate_number_drift_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "README.md", "Rubric 0-3, gate 10/15.\n")
-        self.assertError(repo, "gate", "12", "10")
-
-    def test_dimension_names_are_checked_in_both_files(self) -> None:
-        repo = self.repo()
-        self.write(repo, "assets/scorecard.md", scorecard_md(dims=DIMENSIONS[:-1]))
-        self.assertError(repo, "scorecard.md", "Traceability")
-        repo2 = self.repo()
-        text = (repo2 / "SKILL.md").read_text(encoding="utf-8").replace("| Structure |", "| Layout |")
-        self.write(repo2, "SKILL.md", text)
-        self.assertError(repo2, "SKILL.md", "Structure")
-
-    def test_heading_sequence_must_be_consecutive_and_unique(self) -> None:
-        repo = self.repo()
-        self.write(repo, "SKILL.md", skill_md(headings=(1, 2, 3, 4, 5, 6, 7, 9)))
-        self.assertError(repo, "heading", "sequence")
-        self.write(repo, "SKILL.md", skill_md(headings=(1, 2, 3, 4, 5, 6, 7, 7, 8, 9)))
-        self.assertError(repo, "heading", "sequence")
-
-
-class OrphanTests(Base):
-    def test_orphan_reference_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "references/unused.md", "# Unused\n")
-        self.assertError(repo, "orphan reference", "unused.md")
-
-    def test_basename_mention_does_not_satisfy_orphan_check(self) -> None:
-        repo = self.repo()
-        self.write(repo, "references/unused.md", "# Unused\n")
-        self.write(repo, "README.md", "0-3 12/15 mentions unused.md in passing\n")
-        self.assertError(repo, "orphan reference", "unused.md")
-
-    def test_full_path_mention_satisfies_orphan_check(self) -> None:
-        repo = self.repo()
-        self.write(repo, "references/used.md", "# Used\n")
-        self.write(repo, "README.md", "0-3 12/15 see `references/used.md`\n")
-        self.assertEqual(self.errors(repo), [])
-
-
-class ExampleTests(Base):
-    def test_example_with_temp_locator_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/bad.md", "Locator: /tmp/ras-test.py\n\n" + FENCED)
-        self.assertError(repo, "temp path")
-
-    def test_temp_path_pattern_boundaries(self) -> None:
-        for text, hit in (("/tmp/x", True), ("%TEMP%\\x", True), ("src/tmp/x", False), ("a.tmp/x", False)):
-            self.assertEqual(bool(validate.TEMP_PATH_RE.search(text)), hit, text)
-
-    def test_contract_labels_in_prose_do_not_count(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/prose.md", CONTRACT)
-        self.assertError(repo, "prose.md", "fenced")
-
-    def test_missing_contract_label_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/short.md", "```text\nAssumptions: a\nVerification: b\n```\n")
-        self.assertError(repo, "'Limitations:'")
-        self.assertError(repo, "'Next check:'")
-
-    def test_contract_labels_out_of_order_fail(self) -> None:
-        repo = self.repo()
-        shuffled = "Verification: b\nAssumptions: a\nLimitations: c\nNext check: d\n"
-        self.write(repo, "examples/order.md", f"```text\n{shuffled}```\n")
-        self.assertError(repo, "order.md", "order")
-
-    def test_text_after_contract_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/tail.md", FENCED + "\nAn afterthought.\n")
-        self.assertError(repo, "tail.md", "end")
-
-    def test_valid_example_passes(self) -> None:
-        repo = self.repo()
-        self.write(repo, "examples/ok.md", "Intro.\n\n" + FENCED)
-        self.assertEqual(self.errors(repo), [])
-
-
-class EvalTests(Base):
-    def cases(self, repo: Path, body: str, listed: str = "`a`") -> None:
-        self.write(repo, "evals/cases.json", body)
-        self.write(repo, "evals/README.md", f"Cases: {listed}\n")
-
-    def good(self, mode: str = "hard") -> str:
-        return ('{"cases": [{"id": "a", "prompt": "p", "expected_mode": "%s", '
-                '"must_do": ["x"], "must_not_do": ["y"]}]}' % mode)
-
-    def test_invalid_evals_json_fails(self) -> None:
-        repo = self.repo()
-        self.write(repo, "evals/cases.json", "{not json")
-        self.assertError(repo, "invalid JSON")
-
-    def test_missing_key_or_readme_entry_fails(self) -> None:
-        repo = self.repo()
-        self.cases(repo, '{"cases": [{"id": "case-a", "prompt": "p"}]}', listed="none")
-        self.assertError(repo, "missing", "case-a")
-        self.assertError(repo, "not listed")
-
-    def test_all_run_modes_are_accepted(self) -> None:
-        for mode in ("skip", "advisory", "hard"):
-            repo = self.repo()
-            self.cases(repo, self.good(mode))
-            self.assertEqual(self.errors(repo), [], mode)
-
-    def test_unknown_mode_fails(self) -> None:
-        repo = self.repo()
-        self.cases(repo, self.good("standard"))
-        self.assertError(repo, "expected_mode", "standard")
-
-    def test_empty_or_non_list_expectations_fail(self) -> None:
-        repo = self.repo()
-        body = ('{"cases": [{"id": "a", "prompt": "p", "expected_mode": "hard", '
-                '"must_do": [], "must_not_do": "no"}]}')
-        self.cases(repo, body)
-        self.assertError(repo, "must_do")
-        self.assertError(repo, "must_not_do")
-
-
-class MainTests(Base):
-    def run_main(self, *argv: str) -> tuple[int, str]:
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = validate.main(list(argv))
-        return code, out.getvalue()
-
-    def test_root_argument_validates_another_directory(self) -> None:
-        repo = self.repo()
-        code, out = self.run_main("--root", str(repo))
-        self.assertEqual(code, 0, out)
-        (repo / "LICENSE").unlink()
-        code, out = self.run_main("--root", str(repo))
+    def test_missing_required_file(self) -> None:
+        self.build()
+        (self.root / "README.md").unlink()
+        code, output = self.run_validate()
         self.assertEqual(code, 1)
-        self.assertIn("missing required file: LICENSE", out)
+        self.assertIn("README.md: missing", output)
+
+    def test_missing_license(self) -> None:
+        self.build()
+        (self.root / "LICENSE").unlink()
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+
+
+class SkillTests(Fixture):
+    def test_name_must_match_folder(self) -> None:
+        self.build()
+        self.write("SKILL.md", skill_text("other-name"))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("must match folder", output)
+
+    def test_description_needs_use_and_skip(self) -> None:
+        self.build()
+        self.write("SKILL.md", skill_text(self.name, description="A quality gate."))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("must state when to use", output)
+
+    def test_tier_missing(self) -> None:
+        self.build()
+        text = (self.root / "SKILL.md").read_text().replace("| **Light** | Small |\n", "")
+        self.write("SKILL.md", text)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("tier 'light'", output)
+
+    def test_heading_sequence(self) -> None:
+        self.build()
+        text = (self.root / "SKILL.md").read_text().replace("## 3. Phase 1 - Scope", "## 4. Phase 1 - Scope")
+        self.write("SKILL.md", text)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("numbered 1..N", output)
+
+    def test_no_size_error(self) -> None:
+        self.build()
+        big = (self.root / "SKILL.md").read_text() + ("\n" + "x" * 80_000)
+        self.write("SKILL.md", big)
+        code, output = self.run_validate()
+        self.assertEqual(code, 0, output)
+        self.assertIn("warning", output)
+
+    def test_description_over_platform_limit_warns(self) -> None:
+        self.build()
+        self.write("SKILL.md", skill_text(self.name, description="Use it. Skip it. " + "x" * 1100))
+        code, output = self.run_validate()
+        self.assertEqual(code, 0)
+        self.assertIn("truncate", output)
+
+
+class ParityTests(Fixture):
+    def test_weight_drift(self) -> None:
+        self.build()
+        text = (self.root / "SKILL.md").read_text().replace("| Accuracy | 30 |", "| Accuracy | 40 |")
+        self.write("SKILL.md", text)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("weights", output)
+
+    def test_hard_fail_wording_drift(self) -> None:
+        self.build()
+        fails = list(HARD_FAILS)
+        fails[0] = "A citation that is wrong."
+        self.write("assets/scorecard.md", scorecard_text(fails=fails))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("wording differs", output)
+
+    def test_hard_fail_count(self) -> None:
+        self.build(fails=HARD_FAILS[:9])
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("expected 10 hard fails", output)
+
+    def test_gate_drift(self) -> None:
+        self.build()
+        text = (self.root / "README.md").read_text().replace("75", "80")
+        self.write("README.md", text)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("README.md: gate", output)
+
+    def test_section_reference(self) -> None:
+        self.build()
+        text = (self.root / "SKILL.md").read_text() + "\nSee section 12.\n"
+        self.write("SKILL.md", text)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("missing section 12", output)
+
+    def test_section_9_handoff(self) -> None:
+        self.build()
+        text = (self.root / "SKILL.md").read_text().replace("`humanizer`, ", "")
+        self.write("SKILL.md", text)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("section 9", output)
+
+
+class CoverageTests(Fixture):
+    def test_orphan_domain(self) -> None:
+        self.build()
+        self.write("references/domains/unused.md", "# Unused\n\n## 1. X\n\n## Failure modes\n\n## Delivery checks\n" + "x" * 1600)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("not named", output)
+
+    def test_thin_domain(self) -> None:
+        self.build()
+        self.write("references/domains/academic.md", "# Academic\n\n## 1. X\n\nFailure modes\n\nDelivery checks\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("too thin", output)
+
+    def test_domain_without_checks(self) -> None:
+        self.build()
+        self.write("references/domains/academic.md", "# Academic\n\n## 1. X\n\n" + "x" * 1600)
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("Failure modes", output)
+
+
+class LinkTests(Fixture):
+    def test_broken_link(self) -> None:
+        self.build()
+        self.write("README.md", (self.root / "README.md").read_text() + "\n[bad](missing.md)\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("broken link", output)
+
+    def test_missing_anchor(self) -> None:
+        self.build()
+        self.write("README.md", (self.root / "README.md").read_text() + "\n[bad](SKILL.md#nope)\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("missing anchor", output)
+
+    def test_valid_anchor(self) -> None:
+        self.build()
+        self.write("README.md", (self.root / "README.md").read_text() + "\n[ok](SKILL.md#the-loop)\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 0, output)
+
+    def test_link_escape(self) -> None:
+        self.build()
+        self.write("README.md", (self.root / "README.md").read_text() + "\n[out](../../etc/passwd)\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("escapes", output)
+
+    def test_code_fence_ignored(self) -> None:
+        self.build()
+        self.write("README.md", (self.root / "README.md").read_text() + "\n```\n[bad](missing.md)\n```\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 0, output)
+
+    def test_backticked_missing_path(self) -> None:
+        self.build()
+        self.write("README.md", (self.root / "README.md").read_text() + "\n`references/nope.md`\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("broken link", output)
+
+
+class ExampleTests(Fixture):
+    def example(self, contract: str, tail: str = "") -> None:
+        self.write("examples/sample.md", "# Sample\n\nText.\n\n```text\n" + contract + "```\n" + tail)
+
+    def test_valid_example(self) -> None:
+        self.build()
+        self.example(
+            "Assumptions: A.\nVerification: B.\nLimitations: C.\nNext check: D.\n"
+        )
+        readme = (self.root / "README.md").read_text() + "\n`examples/sample.md`\n"
+        self.write("README.md", readme)
+        code, output = self.run_validate()
+        self.assertEqual(code, 0, output)
+
+    def test_temp_path(self) -> None:
+        self.build()
+        self.example("Assumptions: /tmp/ras-x.\nVerification: B.\nLimitations: C.\nNext check: D.\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("scratch path", output)
+
+    def test_wrong_order(self) -> None:
+        self.build()
+        self.example("Verification: B.\nAssumptions: A.\nLimitations: C.\nNext check: D.\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("out of order", output)
+
+    def test_text_after_contract(self) -> None:
+        self.build()
+        self.example(
+            "Assumptions: A.\nVerification: B.\nLimitations: C.\nNext check: D.\n",
+            "\nDone.\n",
+        )
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("after the contract", output)
+
+    def test_missing_contract(self) -> None:
+        self.build()
+        self.write("examples/sample.md", "# Sample\n\nNo block.\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("missing the contract", output)
+
+
+class EvalTests(Fixture):
+    def test_too_few_cases(self) -> None:
+        self.build()
+        self.write("evals/cases.json", json.dumps(cases(10)))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("at least 24", output)
+
+    def test_duplicate_id(self) -> None:
+        self.build()
+        data = cases()
+        data[1]["id"] = data[0]["id"]
+        self.write("evals/cases.json", json.dumps(data))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("duplicate id", output)
+
+    def test_invalid_tier(self) -> None:
+        self.build()
+        data = cases()
+        data[0]["expected_tier"] = "advisory"
+        self.write("evals/cases.json", json.dumps(data))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("invalid tier", output)
+
+    def test_tier_coverage(self) -> None:
+        self.build()
+        data = [case for case in cases() if case["expected_tier"] != "deep"]
+        extras = []
+        for index, case in enumerate([c for c in cases() if c["expected_tier"] != "deep"][:6]):
+            clone = dict(case)
+            clone["id"] = f"extra-{index}"
+            extras.append(clone)
+        data += extras
+        data = data[:24]
+        self.write("evals/cases.json", json.dumps(data))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("tier(s)", output)
+
+    def test_unlisted_case(self) -> None:
+        self.build()
+        data = cases()
+        self.write("evals/cases.json", json.dumps(data))
+        self.write("evals/README.md", "# Evals\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("not listed", output)
+
+    def test_empty_must_do(self) -> None:
+        self.build()
+        data = cases()
+        data[0]["must_do"] = []
+        self.write("evals/cases.json", json.dumps(data))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("must_do", output)
+
+
+class DocsTests(Fixture):
+    def test_bad_semver(self) -> None:
+        self.build()
+        self.write("VERSION", "2.0\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("not semver", output)
+
+    def test_changelog_missing_version(self) -> None:
+        self.build()
+        self.write("CHANGELOG.md", "# Changelog\n\n## 1.0.0\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("2.0.0", output)
+
+    def test_marketplace_version(self) -> None:
+        self.build()
+        self.write(
+            ".claude-plugin/marketplace.json",
+            json.dumps({"metadata": {"version": "1.0.0"}, "plugins": [{"license": "MIT"}]}),
+        )
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("does not match", output)
+
+    def test_gitignore_missing_scratch(self) -> None:
+        self.build()
+        self.write(".gitignore", "*.pyc\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn(".ras/", output)
+
+    def test_workflow_missing_eval(self) -> None:
+        self.build()
+        self.write(".github/workflows/validate.yml", "run: python3 scripts/validate.py\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("eval_run.py", output)
+
+
+class MainTests(Fixture):
+    def test_quiet(self) -> None:
+        self.build()
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = validate.main(["--root", str(self.root), "--quiet"])
+        self.assertEqual(code, 0)
+        self.assertEqual(buffer.getvalue().strip(), "")
+
+    def test_eval_runner_check(self) -> None:
+        self.build()
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "eval_run.py"), "--root", str(self.root), "--check"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

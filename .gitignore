@@ -20,3 +20,7 @@ Thumbs.db
 
 # Local config
 .env
+
+# Run state and eval results
+.ras/
+evals/results.json

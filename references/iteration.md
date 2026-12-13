@@ -1,64 +1,120 @@
-# Iteration Protocol
+# Iteration
 
-The audit produces defects. This file decides what happens next, so the loop ends with a verdict instead of endless polishing.
+What to do when the gate fails. Load only after a failed audit; a passing run does not need this file.
 
-## 1. Defect record
+## 1. When to iterate
 
-Every defect gets a row:
+Run the loop when any of these is true:
 
-| ID | Dimension | Severity | Location | Defect | Fix | Status |
+- Weighted total is below 75.
+- Accuracy or Traceability is below 2.
+- A hard fail is present.
+- A spot check failed.
+- The user rejected the deliverable for a stated quality reason.
+
+Do not iterate because the draft "could be better". That is polish, and it is how a three-hour task becomes three days.
+
+## 2. Defect record
+
+Every defect gets a row. No defect, no fix.
+
+| ID | Dimension | Severity | Location | Defect | Fix | Verified |
 |---|---|---|---|---|---|---|
-| D1 | Accuracy | blocker | p.4, para 2 | Growth figure has no source | Trace or remove | open |
 
-Severity:
-- Blocker: hard fail, or a dimension scored 0. Cannot ship.
-- Major: a dimension scored 1, or a defect holding the total below 12/15. Fix it; if it survives, the contract names it, and a Hard run may not ship while it still blocks the gate.
-- Minor: polish. Fix if budget allows, never at the cost of a blocker.
+- **Location** is precise: file and line, slide number, cell, claim ID, section.
+- **Defect** states what is wrong, not what to do.
+- **Fix** states the change in one line.
+- **Verified** is `yes/no` plus the check that proved it.
 
-## 2. Fix order
+The record is the audit trail. A fix without a verified row is a claim, not a repair.
 
-1. Blockers, cheapest first. A dead citation is a five-minute fix; a broken method may require restructuring.
-2. Majors sharing a root cause; fixing one instance usually fixes the rest.
-3. Minors only after the gate passes, and only if the fix cannot introduce a new blocker.
+## 3. Severity
 
-Do not fix a major by weakening the claim until it becomes trivially true; that is score inflation with extra steps.
+| Severity | Definition | Examples |
+|---|---|---|
+| **Blocker** | Ships a false or unsafe claim, or breaks the artifact | Unresolvable citation, wrong number, file will not open, secret exposed |
+| **Major** | A reader would reject or misread the work | Missing requirement, S claim carrying the conclusion, broken structure |
+| **Minor** | Quality, not correctness | Awkward transition, inconsistent capitalization, tight margin |
 
-## 3. Progress-bounded round protocol
+A minor is never fixed before a blocker. A blocker is never deferred because the fix is large; narrow the deliverable instead.
 
-- Round 1: audit (in a fresh verifier subagent if supported), record defects, fix blockers and majors, re-audit.
-- Round 2-3: only if the gate still fails and the prior round reduced open blockers or majors without a new defect in the same dimension at the same or higher severity (a regression).
-- Hard cap: 3 rounds maximum; after that, report residual defects.
+## 4. Fix order
 
-Between rounds, re-run deterministic checks and every check that passed before. Fixes cause regressions: a rewritten paragraph can orphan a citation, a new source can contradict an old one.
+1. Blockers, cheapest first. A one-line removal beats a rewrite.
+2. Majors that share a root cause, fixed together.
+3. Majors that are independent, highest impact first.
+4. Minors only after the gate passes.
 
-## 4. Stop and escalate
+A fix that creates a new defect is not a fix. Re-run the deterministic check that covers both.
 
-Stop and report when any hold:
+## 5. Rounds and progress
 
-- The gate passes (`>= 12/15`, no `0`, zero hard fails).
-- A round produces zero net progress (defect count and severity do not decrease).
-- Fixes are trading one blocker for another in the same dimension (oscillation indicates a design problem rather than a wording problem).
-- Three rounds are spent.
-- The defect needs information only the user has: private data, access, or a scope decision.
+A **round** is one audit, the fixes it produced, and a re-audit with fresh checks. Not a fix, not a draft, not a reread.
 
-Escalation is a report, not a question dump. One message: what is blocked, why, what you recommend, what you need.
+Track two numbers per round:
 
-## 5. Residual defect report
+- Open blockers and majors.
+- Weighted score.
 
-When the gate cannot pass, append:
+Progress means the count of open blockers and majors went down, and the score did not fall. Fixing three majors while adding one blocker is not progress; it is churn.
 
+The hard cap is three rounds. The cap exists because the fourth round rarely changes the verdict and always costs context. If the cap is reached, ship the best version with a residual report, or escalate with a specific blocker.
+
+## 6. Stop conditions
+
+Stop on the first that applies:
+
+- Gate passes with zero hard fails.
+- Zero net progress across a round.
+- Oscillation: two rounds undo each other.
+- Three rounds used.
+- A blocker needs access or a decision only the user can provide.
+- The remaining defects are all minor and the user accepts them.
+
+Stopping is a decision to report, not a failure. Say what remains and why.
+
+## 7. Re-audit
+
+- Use fresh tool calls. Do not trust the previous run's output.
+- Re-check the fixed claims against the raw source, not against your fix note.
+- Re-run the whole hard-fail list; a fix in one place can break another.
+- If a subagent is available and the tier is Deep, the re-audit may use a new one. Otherwise state **self-assessed**.
+- A score may fall after a fix. Report it; do not massage it back up.
+
+## 8. Score discipline
+
+- Score the dimension, not the effort.
+- Every score has a locator: a claim ID, a file line, a slide, a test.
+- Do not raise Accuracy because the prose improved.
+- Do not lower Structure because the topic is hard.
+- A hard fail blocks regardless of score; a 95/100 with a fabricated citation is a fail.
+- When two auditors disagree, the stricter verdict stands until evidence resolves it.
+
+## 9. Residual report
+
+When stopping before a pass, end with:
+
+```text
+Verdict: Fail (or Advisory pass)
+Rounds used: N of 3
+Resolved: blockers X, majors Y, minors Z
+Remaining:
+- [ID] severity - location - what is still wrong - why it was not fixed
+Residual risk: what a reader should not rely on
+Next action: the one thing that would unblock the rest
 ```
-Residual defects
-- D3 (Accuracy, major): retention figure is single-source (S). Fix requires the internal dashboard export.
-- D7 (Completeness, major): competitor pricing covers 3 of 5 named competitors. Two are behind a login.
-Verdict: advisory only. Not suitable for external publication as-is.
-```
 
-## 6. Anti-patterns
+Keep it short enough to act on.
 
-- Score inflation: raising a score without changing the artifact.
-- Cosmetic loop: fixing wording while a blocker remains.
-- Infinite polish: continuing past 3 rounds or when net progress is zero.
-- Silent downgrade: removing a claim to pass without telling the reader the scope changed.
-- Audit theater: filling the scorecard without deterministic checks or raw-source evidence for each score.
-- Premature done: declaring completion because the visible checks pass, while a stated requirement, failure path, or gate check was never run.
+## 10. Anti-patterns
+
+| Anti-pattern | What it looks like | Guard |
+|---|---|---|
+| Score inflation | Raising a number to clear the gate | Score from evidence only |
+| Cosmetic loop | Rewording instead of fixing the defect | Fix the row, verify the row |
+| Infinite polish | Round four, five, six with no blocker | Three-round cap |
+| Silent downgrade | Cutting a claim and hiding the cut | Disclose the scope change |
+| Audit theater | Filling a scorecard nobody reads | Locator per score |
+| Premature done | "Looks good" without a check | Deterministic check first |
+| Fix cascade | One change breaks three others | Re-run the full hard-fail list |
+| Blame shifting | "The source was wrong" | The deliverable is still yours |

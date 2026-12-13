@@ -1,55 +1,105 @@
-# Domain: Slide Decks
+# Slides
 
-Applies to PPTX, Marp, HTML slides, and any presented deck.
+For a deck someone will present or read without you. The craft minimum: one takeaway per slide, the headline states the claim, and the detail lives in the notes.
 
-## 1. Deck contract
+## 1. Write the argument first
 
-- One takeaway per slide; a slide that needs "and" is two slides.
-- The headline states the claim, not the topic. "Checkout abandonment costs 22% of revenue" beats "Checkout Funnel".
-- Body supports the headline with at most five short points, one visual, or one number.
-- Detail lives in speaker notes; the slide is a visual aid, not a document.
-- Slide count ≈ presentation minutes / 1.5. A 15-minute talk is about 10 slides.
+Before opening a slide tool, write the deck as a list of headlines. Each line is a claim, not a topic.
+
+- Bad: "Method"
+- Good: "The sample covers three cities but not the rural district"
+
+If the headlines do not form an argument when read in order, the deck has no argument. Fix the list before the design.
 
 ## 2. Narrative arc
 
-1. Situation: what is true now, with the number that makes it concrete.
-2. Complication: what changed or broke.
-3. Question: the decision the audience must make.
-4. Resolution: the recommendation, with evidence.
-5. Close: the ask, next step, date.
+Situation, Complication, Question, Resolution, Close.
 
-Cut any slide that does not advance this arc, even when interesting.
+- Situation: what the audience already accepts.
+- Complication: what changed or what is missing.
+- Question: the decision the deck asks for.
+- Resolution: the recommendation and its evidence.
+- Close: what happens next, and what you need.
 
-## 3. Data slides
+A deck that starts with "Agenda" and ends with "Thank you" has no arc. The agenda is optional; the ask is not.
 
-- Chart by question: comparison (bar), trend (line), distribution (histogram/strip), relationship (scatter), composition (stacked bar; avoid pie beyond three slices).
-- Bar charts start at zero. Line charts may use a non-zero baseline when variation matters; label the axis and state the choice.
-- Label unit and period on the chart, not only in notes.
-- Every data slide has a source line: source, period, n.
-- Highlight one series; when everything is emphasized, nothing is.
+## 3. Slide rules
 
-## 4. Build hygiene for PPTX and HTML
+- One idea per slide. If the headline needs "and", split it.
+- The headline is a full claim, under about 12 words, readable from the back of the room.
+- At most five bullets, each under about 12 words. A wall of text is a document, not a slide.
+- Detail, sources, and the script go in the speaker notes.
+- One number per slide earns attention; five numbers compete.
+- The slide count is roughly the minutes divided by 1.5, minus title and close. A 20-minute talk is about 12 content slides, not 40.
 
-- One type scale: title, body, caption; no fourth size per slide.
-- Consistent margins and alignment grid; jumping text reads as carelessness.
-- Check projection contrast: dark on light or light on dark, not mid-tones.
-- No clip-art, stock handshake photos, or decorative icons carrying no information.
-- Alt text on images if the deck will be shared digitally.
-- Render to images and inspect every slide; overflow and font substitution only show visually.
+## 4. Charts
 
-## 5. Failure modes
+Choose by the question:
 
-- Wall of text, read aloud.
-- Topic headlines that force the audience to infer the point.
-- Bullet laundry with six levels of indentation.
-- Unsourced numbers, especially round ones.
-- Animation that delays the point.
-- An appendix used to hide the argument instead of supporting it.
+| Question | Chart |
+|---|---|
+| Compare categories | Bar, sorted |
+| Change over time | Line |
+| Distribution | Histogram, box, strip |
+| Relationship | Scatter |
+| Composition | Stacked bar; pie only for two or three parts |
+| Rank | Horizontal bar |
+| Flow | Sankey or a process diagram |
 
-## 6. Verification before delivery
+- Bar charts start at zero. A truncated bar exaggerates.
+- A line chart may use a non-zero baseline when the variation is the point; label the axis and say so.
+- One message per chart; the title states it.
+- Direct-label the series; a legend far from the line costs a lookup.
+- Source line: source, period, n. Same size as the footnote, not smaller.
 
-- Read only the headlines in order; they should form the argument.
-- Every number has a source and a period.
-- Every slide renders without overflow in the target format.
-- Speaker notes are complete enough for someone else to present.
-- Rehearse once against the clock.
+## 5. Design hygiene
+
+- One type scale: title, body, caption. No more than three sizes.
+- Margins generous and consistent; nothing within 5% of the edge.
+- Contrast: dark text on light, or the reverse, not mid-gray on mid-gray.
+- One accent color for the point; gray for context.
+- No clip-art, no stock photo that says nothing, no gradient behind text.
+- Align to a grid; the eye notices a 4-pixel offset.
+- Alt text for every image; charts need a text summary in the notes.
+
+## 6. Notes and delivery
+
+- The notes carry the sentences you will say, the source, and the likely question.
+- Rehearse the transition between slides; the argument lives in the transitions.
+- Time the deck. If it runs long, cut a slide, not the pauses.
+- Prepare one appendix slide per likely challenge: method, sample, cost, risk.
+- Do not read the slides. The slide is the evidence; you are the argument.
+
+## 7. Build pipeline
+
+- Generate from Markdown or a script when the deck will change; hand-built decks drift.
+- Use the template's layouts and placeholders; a text box over a placeholder breaks editing and accessibility.
+- Embed fonts or use the venue's standard set.
+- Render to images and inspect every slide at projection size.
+- Reopen the PPTX and check the notes, alt text, and reading order.
+- `references/artifacts.md` has the PPTX commands and the reopen check.
+
+## 8. Failure modes
+
+| Failure | Symptom |
+|---|---|
+| Topic headlines | The deck describes sections, not claims |
+| Text wall | The audience reads instead of listening |
+| Tiny chart labels | The back row cannot read the number |
+| Truncated bar | The visual exaggerates a small difference |
+| Decorative photo | The image adds no information |
+| Missing source | A number with no provenance |
+| Notes empty | The presenter improvises the argument |
+| Too many slides | The close is rushed |
+| Contrast too low | Projector washes out the text |
+
+## 9. Delivery checks
+
+- [ ] Headlines read in order as an argument.
+- [ ] One idea per slide, at most five bullets.
+- [ ] Every number has a source line with period and n.
+- [ ] Charts start at zero where required and are direct-labeled.
+- [ ] Notes carry the script and the sources.
+- [ ] Rendered images inspected at projection size.
+- [ ] PPTX reopened; notes, alt text, and reading order intact.
+- [ ] The close states the ask.

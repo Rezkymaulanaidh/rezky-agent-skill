@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Pre-commit gate: validator, unit tests, eval schema.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+python3 scripts/validate.py
+python3 -m unittest discover -s tests
+python3 scripts/eval_run.py --check

@@ -1,56 +1,104 @@
-# Domain: Data Analysis
+# Data analysis
 
-Applies to exploratory analysis, dashboards, quantitative reports, and model evaluation.
+For a result someone will act on. The craft minimum: provenance, method, and uncertainty are stated before conclusions.
 
-## 1. Before analysis
+## 1. Question and design
 
-- State the question in a form data can answer. "Is churn related to support latency?" is answerable; "improve retention" is not.
-- Record provenance: source system, extraction date, filters, row count, known gaps.
-- State the unit of analysis (user, session, order, day); mixing units silently invalidates totals.
-- Inspect before modeling: missingness by column, duplicates, date ranges, outliers, impossible values.
+- Write the question so a dataset could answer it: population, outcome, comparison, time window, unit of analysis.
+- Name the unit: a person, a transaction, a store-day. A wrong unit inflates n and shrinks intervals.
+- State the design before looking at the outcome: cross-section, panel, experiment, quasi-experiment.
+- Pre-register the primary outcome and the main test when the work is confirmatory. Exploratory work is labeled as such.
 
-## 2. Method statement
+## 2. Provenance
 
-Every analysis states:
+- Source, owner, extraction date, and version.
+- Filters and exclusions, with the row count before and after each.
+- Missingness: how much, where, and whether it is informative.
+- Duplicates: the key, the count, and how they were resolved.
+- Units, currency, timezone, and rounding.
+- A snapshot or hash so the numbers can be reproduced after the source changes.
 
-1. What was measured and how.
-2. Which test or model, and why that one.
-3. Assumptions it requires, and whether they hold.
-4. Alternative explanations considered.
-5. What would change the conclusion.
+## 3. Data quality
 
-Correlation is not causation. If the design cannot support a causal claim, write "associated with" and say what design would be needed.
+Inspect before modelling:
 
-## 3. Uncertainty
+- Ranges and impossible values.
+- Distribution and outliers; decide whether to keep, cap, or exclude, and say why.
+- Category consistency (`USA`, `U.S.`, `United States`).
+- Date parsing and gaps.
+- Join keys and fan-out: a many-to-many join silently multiplies rows.
+- Survivorship: who is missing from the data, and why.
 
-- Report confidence intervals or error bars, not just point estimates.
-- Report n; a percentage without a denominator is not a result.
-- Distinguish statistical from practical significance; with large n, trivial effects become significant.
-- Run a sensitivity check: does the conclusion survive dropping outliers, changing the window, or another defensible specification?
-- Multiple comparisons inflate false positives; correct for them or label the analysis exploratory.
+## 4. Method statement
 
-## 4. Presentation
+State:
 
-- Lead with the finding, then method, then caveats.
-- One chart per question; label axes, units, period.
-- Show the baseline; 40% conversion means nothing without the prior rate or a comparison group.
-- Bar charts start at zero. Line charts may use a non-zero baseline when variation matters; label it and state why. Never truncate an axis to manufacture drama.
-- Keep the analysis script and the data snapshot or query; a result that cannot be reproduced is a claim.
+- What is measured, and how.
+- The test or model, and why it fits the question.
+- Assumptions and how they were checked.
+- Alternatives considered and why they were not used.
+- What result would change the conclusion.
+- Software and version; the seed for anything random.
 
-## 5. Failure modes
+## 5. Causality
 
-- Survivorship bias: only successful cases reach the sample.
-- Simpson's paradox: an aggregate trend reverses within groups.
-- Cherry-picked windows that start or end at convenient dates.
-- p-hacking: many specifications tested, the significant one reported.
-- Leakage: features that contain the outcome.
-- Unsourced external numbers mixed with measured internal data.
-- "Significant" used without a test.
+- Correlation is not causation; say which claim the design licenses.
+- An experiment supports a causal claim within its sample and protocol.
+- An observational estimate needs a design: difference-in-differences, instrumental variable, regression discontinuity, matching, or a defensible adjustment set.
+- Name the confounders and the mechanism.
+- Check pre-trends for DiD, the exclusion restriction for IV, the running variable for RDD.
+- A regression coefficient is not a mechanism.
 
-## 6. Verification before delivery
+## 6. Uncertainty
 
-- Recompute the headline number a second way.
-- Check that every chart's n matches the text.
-- Confirm the conclusion follows from the reported statistics, not the narrative.
-- Confirm the script runs end to end on the stated input.
-- Pin what makes it repeatable: random seed for anything stochastic, package versions (lockfile or environment file), and the data snapshot hash or query timestamp.
+- Report n, the effect size, and a confidence interval, not only a p-value.
+- Distinguish statistical from practical significance.
+- Show sensitivity to the main assumption; a result that flips with a small change is fragile.
+- Correct for multiple comparisons, or state that the analysis is exploratory.
+- For a forecast, give a range and the assumptions behind it.
+- Round to the precision the data supports.
+
+## 7. Visualization
+
+- One chart answers one question; the title states the finding.
+- Bar charts start at zero; line charts may not, and the axis says so.
+- Show the distribution, not only the mean; a mean can hide two populations.
+- Label axes with units; source line with period and n.
+- Do not use color as the only encoding.
+- A table is better than a chart for three numbers.
+
+## 8. Reproducibility
+
+- Keep the script, the query, and the snapshot together.
+- One command reruns the analysis from raw to output.
+- Seed, package versions, and environment recorded.
+- Recompute the headline by a second method.
+- The row counts in the text match the data.
+- A reader with the snapshot gets the same numbers.
+
+## 9. Failure modes
+
+| Failure | Symptom |
+|---|---|
+| Wrong unit | n too large, intervals too narrow |
+| Survivorship | Only the successful cases remain |
+| Simpson's paradox | The pooled trend reverses within groups |
+| Cherry-picked window | A trend that depends on the start date |
+| p-hacking | Many tests, one significant, no correction |
+| Leakage | A feature contains the outcome |
+| Mixed vintages | Two years of data compared as one |
+| Fan-out join | Row count silently doubles |
+| Mean-only summary | Two populations reported as one |
+| Overclaim | A correlation written as an effect |
+| Unstated exclusion | n changes without a note |
+
+## 10. Delivery checks
+
+- [ ] Question, unit, and design stated.
+- [ ] Provenance and exclusions with row counts.
+- [ ] Missingness and duplicates handled.
+- [ ] Method, assumptions, and alternatives stated.
+- [ ] Effect size and interval reported.
+- [ ] Headline recomputed by a second method.
+- [ ] Script, snapshot, seed, and versions available.
+- [ ] Charts start at zero where required and carry a source line.

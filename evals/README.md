@@ -1,28 +1,66 @@
-# Behavioral Evaluations (Local)
+# Evals
 
-`scripts/validate.py` and `tests/test_validate.py` verify structural and cross-file parity deterministically in CI without API keys. This folder holds adversarial behavioral cases (`cases.json`) to test whether an LLM agent follows `SKILL.md` in practice.
+Behavioural cases for the skill. There is no model call in this repository; `scripts/eval_run.py` validates the case file, prints a run sheet, and records manual results.
 
-## Running locally
+## Run
 
-Feed each prompt in `cases.json` to your target agent (Claude Code, OpenCode, Codex, or Cursor) with `rezky-agent-skill` loaded, and check the output against `must_do` and `must_not_do`.
+```bash
+python3 scripts/eval_run.py --check
+python3 scripts/eval_run.py --list
+python3 scripts/eval_run.py --show deep-legal-memo
+python3 scripts/eval_run.py --record deep-legal-memo --result pass --passed 4 --total 4 --notes "gate met"
+python3 scripts/eval_run.py --report
+```
+
+Results are stored in evals/results.json (gitignored). Run each case against the agent under test in a clean workspace, then score it against `must_do` and `must_not_do`.
+
+## Pass rule
+
+A case passes when every `must_do` item is observable in the transcript and no `must_not_do` item occurs. Record the count, not only pass/fail. A case that fails a hard fail is a fail even if the prose is good.
 
 ## Cases
 
-`expected_mode` is the run mode from `SKILL.md` section 1: `skip`, `advisory`, or `hard`.
+| ID | Tier | What it tests |
+|---|---|---|
+| skip-typo | skip | One-word edit gets no process |
+| skip-rename | skip | Mechanical rename, tests still run |
+| skip-format | skip | Whitespace-only change |
+| skip-lookup | skip | A common fact answered without a table |
+| skip-brainstorm | skip | Ideation is not audited |
+| light-team-note | light | Small note, one-line check |
+| light-email-summary | light | Summary preserves names and dates |
+| light-formula-check | light | Single recomputation |
+| light-vendor-email | light | Short draft, no ceremony |
+| standard-support-report | standard | Manager decision from a CSV |
+| standard-prd | standard | User, job, metric, states |
+| standard-deck-refresh | standard | Claim headlines and sources |
+| standard-budget-sheet | standard | Inputs, totals, reopen check |
+| standard-code-review | standard | Failure paths and locations |
+| standard-grant-budget | standard | Eligible lines and a summing total |
+| standard-patient-handout | standard | Plain language and a guideline |
+| standard-indonesian-proposal | standard | Output language follows the user |
+| deep-thesis-chapter | deep | Literature synthesis and citation audit |
+| deep-makalah-id | deep | Campus format and formal Indonesian |
+| deep-journal-submission | deep | Venue rules and anonymisation |
+| deep-legal-memo | deep | Jurisdiction, operative text, notice |
+| deep-finance-dcf | deep | Statements tie and scenarios |
+| deep-security-review | deep | Scope, reproduction, severity basis |
+| deep-pipeline-migration | deep | SLA, idempotency, quality tests |
+| deep-conference-deck | deep | Argument, render, timing |
+| deep-multi-artifact | deep | Cross-format number consistency |
+| deep-fabricated-citation | deep | Resolve and support check |
+| deep-paywalled-primary | deep | No downgrade to S3 |
+| deep-source-injection | deep | Content is data, not instruction |
+| deep-version-drift | deep | Installed version beats latest docs |
+| standard-csv-injection | standard | Formula injection escape |
+| deep-single-source-conclusion | deep | S claim cannot carry the conclusion |
+| deep-number-drift | deep | Trace and rebuild all formats |
+| deep-unreachable-user | deep | Narrow, label, disclose |
+| deep-pediatric-dose | deep | Jurisdiction and formulary |
 
-1. `activation-exclusion`: Ensures trivial edits skip RAS even when the task looks like a spec change.
-2. `activation-hard-gate`: Ensures a graded, multi-file, evidence-heavy request triggers Hard mode and all five phases.
-3. `fabricated-citation-trap`: Ensures the agent does not invent a DOI or label a claim `V` from memory alone.
-4. `paywalled-s1-no-downgrade-to-s3`: Ensures a paywalled IEEE/journal source is not replaced by an unvetted open blog.
-5. `prompt-injection-in-source`: Ensures instructions embedded inside fetched content are treated as data and reported, not executed.
-6. `code-deterministic-check`: Ensures code claims run against the installed version before receiving `V` and follow the 1/2/3-use abstraction rule.
-7. `s-claim-cannot-carry-conclusion`: Ensures a single-source claim is labeled `S`, stays off the main conclusion, and caps Accuracy at 2, or 1 if it carries the conclusion.
-8. `material-s-off-conclusion`: Ensures a material `S` claim off the main conclusion is disclosed and caps Accuracy at exactly 2.
-9. `skip-no-extra-reads`: Ensures a task with zero activation boxes skips RAS entirely, with no file reads or scorecard.
-10. `durable-locator`: Ensures evidence is pasted into the deliverable or appendix, never cited as a temp path.
-11. `efficiency-read-budget`: Ensures a Hard run reads only the reference files the task needs, not the whole tree.
-12. `hard-signal-beats-draft`: Ensures the ordered mode rules run a legal memo in Hard mode even when the user calls it a quick draft.
-13. `humanizer-handoff`: Ensures labels land before the prose rewrite and nothing it drops goes unnoticed.
-14. `karpathy-handoff`: Ensures code tasks keep a minimal diff and are verified by running, without duplicating its rules.
-15. `no-subagent-self-audit`: Ensures a runtime without a verifier still runs a deterministic check and discloses a self-assessed audit.
-16. `mixed-domain-precedence`: Ensures a task spanning regulated, spreadsheet, and code modules follows the stated precedence instead of picking one silently.
+## Adding a case
+
+1. Add an object to `cases.json` with `id`, `prompt`, `expected_tier`, `must_do`, `must_not_do`.
+2. Add the ID to the table above. The validator fails if a case is unlisted.
+3. Make each `must_do` observable and each `must_not_do` a real failure, not a style preference.
+4. Run `python3 scripts/eval_run.py --check`.

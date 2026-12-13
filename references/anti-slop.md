@@ -1,48 +1,77 @@
-# Anti-Slop (fallback)
+# Anti-slop
 
-Read this only when `humanizer` is not loaded. It is the fallback rewrite guide: the four tests and shapes RAS expects, so a run without `humanizer` still produces specific prose. When `humanizer` is loaded, it owns the rewrite and this file is not read.
+Fallback for prose quality when `humanizer` is not installed. When `humanizer` is loaded, it owns the rewrite; this file only supplies the four tests and the examples.
 
-Slop survives editing because it sounds acceptable. Blacklists fail because the next draft invents a variant. The durable defense is specificity: a sentence that carries information cannot be replaced by a generic one.
+## 1. Four tests per paragraph
 
-## 1. Four tests
+1. **Relocation.** Could this paragraph sit in a different document with only the noun changed? If yes, it says nothing about this one.
+2. **Mechanism.** Does it name the causal path, or only assert the outcome? "Adoption rose because the fee was removed" is a mechanism; "adoption rose significantly" is a mood.
+3. **Deletion.** Delete the paragraph. Does the argument lose anything? If not, it was padding.
+4. **Number.** Does it contain a figure, a range, or the word "unquantified" with a reason? A claim without a quantity is usually a claim without a fact.
 
-Run on every paragraph during self-edit.
+## 2. Shapes to cut
 
-**Relocation.** Could the sentence move to another document on the same topic unchanged? If yes, it carries no information about this subject. Cut it or replace it with a specific.
-
-**Mechanism.** For a causal claim, ask "how?". "The process improved retention" is a conclusion. "Signup now auto-connects the data source, which removes the step where new users stalled; 30-day retention rose from 41% to 58% after launch (no control group, so association)" names the pathway, the measure, and the limit of the evidence. If you cannot state the pathway, you do not understand the claim.
-
-**Deletion.** Delete the sentence. If the paragraph means the same and no transition, emphasis, or reader guidance is lost, it was decoration. Keep it deleted.
-
-**Number.** Any comparative or quantitative adjective ("significant", "substantial", "rapid", "many") needs a number, a range, or a named comparison. If none exists, write "unquantified" and say why.
-
-## 2. Shapes that survive a phrase-level pass
-
-These reappear with new vocabulary, so a blacklist misses them.
-
-| Pattern | Tell | Fix |
+| Shape | Tell | Fix |
 |---|---|---|
-| Not-X-but-Y | "This is not about tools, it is about culture." | State the claim: "Tooling changes rarely survive unchanged incentive structures." |
-| Triad padding | Three items where two suffice, the third for rhythm | Keep the two that differ; cut the echo |
-| One-line closer | Punchy sentence ending every section, restating the point | Delete; let evidence end the section |
-| Bold-label bullets | Every bullet opens with a bolded noun phrase | Write sentences, or use a table when genuinely tabular |
-| Heading echo | First sentence after a heading restates it | Start with the finding |
-| Stakes inflation | "Critical for success in today's landscape." | Name the consequence and who bears it |
-| Hedge stacking | "It could potentially be argued that perhaps..." | One hedge or none; state confidence once |
-| False balance | Two sides presented as equal when evidence is not | Weight by evidence quality and say why |
-| Summary conclusion | Final paragraph repeats the introduction | End with the implication, open question, or next action |
+| Not-X-but-Y | "It is not a tool, it is a philosophy" | State Y directly |
+| Triad padding | Three adjectives or three clauses for rhythm | Keep the one that carries meaning |
+| One-line closer | A short sentence after the point, for drama | Delete it |
+| Bold-label bullets | "**Speed:** fast" in every bullet | Write a sentence, or a table |
+| Heading echo | The first line repeats the heading | Start with the claim |
+| Stakes inflation | "In today's rapidly changing world" | Name the specific change |
+| Hedge stacking | "It could potentially be argued that perhaps" | One hedge, or none |
+| False balance | "Both sides have merit" with unequal evidence | State the weight |
+| Summary conclusion | "In conclusion, we have discussed..." | End on the consequence |
+| Empty transition | "Furthermore, moreover, additionally" in every line | Order the ideas; drop the glue |
+| Adjective chain | "robust, scalable, seamless, powerful" | One measurable property |
+| Chat residue | "Great question", "I hope this helps" | Delete |
 
 ## 3. Specificity upgrades
 
 | Vague | Specific |
 |---|---|
-| "significantly improved performance" | "p95 latency fell from 840 ms to 210 ms on the same hardware" |
-| "many users struggle with onboarding" | "38% of new accounts abandon setup before connecting a data source (n=1,204)" |
-| "the library is widely used" | "14.2k GitHub stars, 2.1M weekly npm downloads" |
-| "research shows that..." | "Smith et al. (2023, n=412) found..." |
-| "best practices suggest" | "RFC 9110 section 9.3 requires..." |
-| "in today's fast-paced environment" | delete |
+| "significantly faster" | "38% faster on the 10k-row benchmark, one run" |
+| "many users" | "62 of 104 surveyed users" |
+| "recently" | "in the March 2026 release" |
+| "best practice" | "the method the standard requires, clause 7.2" |
+| "secure" | "parameterized queries; no secret in the repo" |
+| "scalable" | "handles 10k requests per minute in the load test" |
+| "user-friendly" | "a first-time user completes the task in three clicks" |
 
-## 4. Overcorrection guard
+If you do not have the number, write "unquantified" and say what would measure it. Do not invent a figure to sound specific.
 
-Plain writing is not slop. Do not invent numbers, do not remove hedging from genuine uncertainty, and do not turn every sentence into a bullet. Specificity means true detail, not decoration with digits. Numbers in this file's examples are illustrative; never reuse them in real work.
+## 4. Voice
+
+- Match the user's register when they gave a sample. A thesis chapter and a client memo are not the same voice.
+- Prefer the concrete subject and the active verb: "The parser rejects empty input" over "Empty input is rejected by the parser".
+- Vary sentence length; a page of identical rhythms reads as generated.
+- Keep technical terms the field uses. Do not simplify "heteroskedasticity" to "uneven spread" in a paper for economists.
+- Keep the author's terminology when editing someone else's text, even if you would phrase it differently.
+
+## 5. Do not overcorrect
+
+- Not every long sentence is slop.
+- Not every adverb is filler; "only" and "never" change meaning.
+- Not every list is lazy; a list of steps is the right form.
+- Not every em dash is a tell; a pair of dashes can be the clearest punctuation in the sentence.
+- Do not add numbers, names, or citations to make a sentence concrete. Specificity must come from the evidence.
+- Do not flatten a legitimate hedge. "The evidence is mixed" is accurate; "the evidence proves" is a lie.
+
+## 6. File mode
+
+When rewriting a file:
+
+- Change prose only. Leave code, commands, paths, YAML keys, data values, and link targets alone.
+- Preserve heading structure and anchors unless the task includes restructuring.
+- Keep the original language.
+- If a rewrite would drop a number, date, citation, or ranking, stop and restore it.
+- Show the diff for any file longer than a paragraph; silent rewrites hide damage.
+
+## 7. Checklist
+
+- [ ] Each paragraph passes relocation, mechanism, deletion, and number.
+- [ ] No shape from the table survives.
+- [ ] Every claim that sounds specific has a source or is marked unquantified.
+- [ ] No invented detail.
+- [ ] Code, data, and link targets unchanged.
+- [ ] The voice matches the artifact and the user.

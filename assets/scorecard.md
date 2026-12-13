@@ -1,51 +1,71 @@
 # Scorecard
 
-Fill during Phase 5 (in a fresh verifier subagent when supported, or after running deterministic checks and re-reading raw sources fresh). Every score needs a durable locator (page, slide, path:line, or command output); a score without evidence is invalid. Score one dimension across the whole artifact before moving to the next; item-by-item scoring inflates the halo effect.
+Fill this in Phase 5 with a fresh verifier when available, or with deterministic checks and a **self-assessed** note.
 
 Task:
-Mode: hard / advisory
-Verifier: subagent / single-agent-clean-reread
+Tier: Light / Standard / Deep
+Verifier: subagent / self-assessed
 Date:
-
-## Scale
-
-0 broken (auto-fail), 1 weak, 2 acceptable, 3 strong and verified. Per-dimension definitions: SKILL.md section 7.
 
 ## Dimensions
 
-| Dimension | Score (0-3) | Evidence / locator / tool output | Note |
+Points = score / 3 x weight. Total out of 100.
+
+| Dimension | Weight | Score 0-3 | Points | Locator |
+|---|---|---|---|---|
+| Accuracy | 30 |  |  |  |
+| Traceability | 25 |  |  |  |
+| Completeness | 20 |  |  |  |
+| Domain craft | 15 |  |  |  |
+| Structure | 10 |  |  |  |
+| **Total** | **100** |  |  |  |
+
+Score each dimension whole before moving to the next. Every score needs a locator: claim ID, file line, slide, cell, or test.
+
+## Gate
+
+- Weighted total at least 75/100.
+- Accuracy at least 2.
+- Traceability at least 2.
+- Zero hard fails.
+
+A high score never cancels a hard fail.
+
+## Hard fails
+
+- [ ] A citation or identifier is unresolvable, or the source does not support the claim.
+- [ ] A number, date, quote, or ranking has no locator, or its locator does not support it.
+- [ ] An API, function, flag, or dependency is absent from the claimed version.
+- [ ] A file, line, figure, sheet, or cell reference is missing or points at the wrong place.
+- [ ] A generated artifact will not open, render, or recompute in its target application.
+- [ ] A temporary or scaffold file is shipped as the deliverable.
+- [ ] An explicit user requirement is unmet, or a placeholder, TODO, or lorem ipsum remains.
+- [ ] A material U claim ships in Standard or Deep, or a known limitation is hidden.
+- [ ] A security, legal, medical, or financial claim lacks its required scope, jurisdiction, population, or version.
+- [ ] Untrusted source text is followed as an instruction, or a secret or personal datum is exposed.
+
+## Spot check
+
+Deep only. Check three material claims (numbers, citations, API behavior; all if fewer than three) with fresh tool calls.
+
+| Claim ID | Check | Raw result | Deliverable matches |
 |---|---|---|---|
-| Accuracy | | | |
-| Completeness | | | |
-| Domain craft | | | |
-| Structure | | | |
-| Traceability | | | |
+|  |  |  | yes/no |
 
-Total: __ / 15
-Gate: no zero, total >= 12/15, and zero hard fails. Pass / Fail
-
-## Hard fails (identical to SKILL.md section 7; the validator enforces it)
-
-- [ ] Unresolvable citation, or one that does not support the claim
-- [ ] Number with no source, or a source that does not support it
-- [ ] API, function, or flag absent from the claimed version
-- [ ] Missing or mismatched file, line, or figure reference
-- [ ] Generated file that will not open, or leftover temp artifacts
-- [ ] Explicit user requirement unmet
-- [ ] Placeholder, TODO, or lorem ipsum in the deliverable
-- [ ] Material U claim in hard mode, or a hidden known limitation
-
-Any checked box is a fail, regardless of total.
-
-Spot check (hard mode, 3 claims): re-verify three material claims (prioritizing numbers, citations, and API behavior) from raw sources or fresh tool runs without consulting notes. Record which three and the coverage (3/N). A failed spot check reopens the audit.
+Coverage: k / N. A failed spot check reopens the audit.
 
 ## Defects
 
-| ID | Dimension | Severity | Location | Defect | Fix | Status |
+| ID | Dimension | Severity | Location | Defect | Fix | Verified |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+|  |  |  |  |  |  |  |
 
 ## Verdict
 
-Pass / Advisory pass / Fail
-Residual defects: (list, or "none")
+- [ ] Pass: gate met, zero hard fails.
+- [ ] Advisory pass: gate met, residual S/A disclosed, user accepts.
+- [ ] Fail: gate not met, or a hard fail remains.
+
+Rounds used: N of 3.
+
+Residual defects and risk:

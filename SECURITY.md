@@ -6,7 +6,8 @@ Security fixes apply to the latest state of the `main` branch.
 
 | Version / Branch | Supported |
 |---|---|
-| `main` | Yes |
+| `main`, `2.x` | Yes |
+| `1.x` | No; upgrade to 2.0 |
 
 ## Reporting a Vulnerability
 

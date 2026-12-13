@@ -1,61 +1,112 @@
-# Domain: Code
+# Code
 
-Applies to features, scripts, tools, and multi-file changes.
+For a change someone will run, review, or maintain. The craft minimum: it runs from a clean checkout, failure paths are handled, and there is no speculative abstraction.
 
 ## 1. Definition of done
 
-- Runs from a clean checkout with documented setup.
-- Entry point obvious: one command to build, one to run, one to test.
-- Failure paths handled: invalid input, empty result, timeout, permission, network failure.
-- No speculative abstraction. One use: inline. Two uses: a function. Three or more: a module.
-- No dead code, commented-out blocks, or TODO in delivered paths.
-- Tests, or a reproducible check command, for the behavior that matters.
-- Versions pinned or stated; examples match the version in use.
+- A clean checkout builds, runs, and tests with one documented command.
+- The change does what the request says, and nothing unrelated.
+- Failure paths return an error the caller can act on.
+- No dead code, commented-out blocks, or TODO in the deliverable.
+- Tests cover the new behavior and at least one failure case.
+- Dependencies are pinned and verified to exist.
+- The diff is readable: one purpose, no drive-by rewrite.
 
-## 2. Craft minimums
+## 2. Before coding
 
-- Names reveal intent: `retry_with_backoff` beats `handle2`.
-- Functions do one thing at one level of abstraction.
-- Validate at boundaries: user input, network, files, environment. Trust internal calls.
-- Fail loudly: no silent `except: pass`, no default that hides a broken state.
-- Comments explain why, not what; if the what needs a comment, rename things.
-- Errors carry context: what was attempted, with what input, what to do next.
-- Configuration is explicit at the edge, not read from globals deep inside.
+Read the surrounding code and match its naming, structure, and error style. Then state:
 
-## 3. Verification
+- The behavior change in one sentence.
+- The smallest diff that achieves it.
+- How you will verify it, including the failure case.
+- What you are deliberately not changing.
 
-1. Run it; a snippet never executed is a hypothesis.
-2. Run the tests, then exercise failure cases manually if untested.
-3. Check the API against the installed version, not memory.
-4. Check dependency changes: lockfile diff, new transitive packages, license. Confirm each new package exists in the registry and is intended; hallucinated and typosquatted names both install cleanly.
-5. Check secrets: nothing committed, logged, or in error output.
-6. Read the diff; every changed line should trace to the request. Unrelated changes are noise or accidents.
+If the request has two plausible interpretations that change the design, ask. If the assumption is low-risk, state it and proceed.
 
-## 4. Security basics
+## 3. Abstraction
 
-`references/domains/security.md` governs an actual security review; this is the floor every delivered change must clear.
+- One use: inline it.
+- Two uses: a function.
+- Three or more, or a real boundary: a module.
+- Do not add a configuration flag, interface, or layer for a case that does not exist yet.
+- Delete the old path when you replace it; a compatibility shim needs a named consumer and a removal date.
 
-- No secrets in code, logs, or error output.
-- Parameterized queries, never string-built SQL.
-- Escape output at the boundary where it is rendered.
-- Validate file paths against traversal.
-- Treat deserialization and shell invocation as hostile input surfaces.
-- Least privilege for tokens, scopes, and filesystem access.
+## 4. Naming and structure
 
-## 5. Failure modes
+- Names reveal intent: `retry_with_backoff`, not `helper2`.
+- One function does one thing at one level of abstraction.
+- Validate at the boundary; trust the inside.
+- Fail loudly with context: what was expected, what arrived, where.
+- Comments explain why, not what. A comment that restates the code is noise.
+- Configuration is explicit; no hidden global state.
 
-- Unrequested abstraction or configuration.
-- Happy-path-only implementation.
-- Swallowed exceptions.
-- Unverified API calls that compile but fail at runtime.
-- Dependency bloat for a one-line problem.
-- Tests that assert the implementation instead of behavior.
-- Refactoring adjacent code the request did not touch.
+## 5. Tests
 
-## 6. Verification before delivery
+- One behavior per test, named for the behavior.
+- Arrange, act, assert; no logic in the test that can be wrong.
+- Cover the happy path, a boundary, and a failure.
+- A test that cannot fail is not a test.
+- Run the suite before and after; report the counts.
+- For a bug fix, write the failing test first, then fix it.
 
-- Clean checkout runs.
-- Tests pass.
-- Error paths exercised at least once.
-- Diff reviewed line by line.
-- Setup and run instructions accurate for someone who has never seen the repository.
+## 6. Dependencies and versions
+
+- Check the package name and owner on the registry; typosquats are real.
+- Pin the version and commit the lockfile.
+- Confirm the API exists in the installed version, not the latest docs.
+- Read install scripts for small or unfamiliar packages.
+- Remove an unused dependency in the same change that stops using it.
+- A dependency with no license or no repository is a risk to name.
+
+## 7. Security basics
+
+- No secret in code, logs, tests, or examples.
+- Parameterized queries; never string-concatenate SQL.
+- Escape at render, not at input.
+- Resolve paths and reject traversal.
+- Do not deserialize untrusted data with a unsafe loader.
+- Do not pass untrusted strings to a shell.
+- Least privilege for tokens, files, and network.
+- A security claim needs the scope and version; `references/domains/security.md`.
+
+## 8. Performance and reliability
+
+- Measure before optimizing; name the workload and the baseline.
+- State the complexity that matters, not every loop.
+- Timeouts, retries with backoff, and idempotency for network calls.
+- Bound memory: stream large inputs, cap queues.
+- Log the event, not the secret; include a request ID.
+- A migration has a rollback or a forward fix, and a backup.
+
+## 9. Review
+
+- Read the diff as a reviewer: every hunk has a reason.
+- Check the failure path first; happy paths are easy.
+- Run the tests and the linter, and read the raw output.
+- Confirm the change works in the target environment, not only locally.
+- Look for secrets, debug prints, and stray files before committing.
+
+## 10. Failure modes
+
+| Failure | Symptom |
+|---|---|
+| Speculative abstraction | An interface with one implementation |
+| Hidden global | A test passes alone, fails in suite |
+| Swallowed error | A failure returns success |
+| Unpinned dependency | Build breaks next week |
+| Version drift | Code uses an API absent from the lockfile |
+| Secret in repo | A token in history |
+| String-built SQL | Injection |
+| No failure test | The error path ships broken |
+| Drive-by rewrite | The diff hides the actual change |
+| TODO in deliverable | Unfinished work presented as done |
+
+## 11. Delivery checks
+
+- [ ] Clean checkout, one command, tests pass.
+- [ ] Failure case tested and handled.
+- [ ] Diff is minimal and explained.
+- [ ] Dependencies pinned and verified.
+- [ ] No secret, debug print, or dead code.
+- [ ] Docs updated where behavior changed.
+- [ ] The contract names the command and the result.
