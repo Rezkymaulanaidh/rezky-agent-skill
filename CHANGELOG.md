@@ -2,7 +2,7 @@
 
 All notable changes to this skill. The format follows Keep a Changelog; the version follows Semantic Versioning. The current version is in `VERSION`.
 
-## Unreleased
+## 2.0.1 - 2026-12-14
 
 ### Added
 
@@ -10,8 +10,7 @@ All notable changes to this skill. The format follows Keep a Changelog; the vers
 
 ### Changed
 
-- Credential checks now work from filenames and patterns, with a secret scanner and an explicit ban on opening or printing a value.
-- External fetches require `references/integrity.md` first, fetch only needed URLs, and never follow links embedded in fetched content.
+- External fetches now require `references/integrity.md` first, fetch only needed URLs, and never follow links embedded in fetched content.
 
 ### Removed
 
@@ -22,6 +21,12 @@ All notable changes to this skill. The format follows Keep a Changelog; the vers
 - Split shared parsing helpers into `scripts/ras_common.py` so `scripts/validate.py` stays under the file-size rule.
 - Replaced chained `.get(..., {})` defaults with explicit type checks in the marketplace check.
 - Removed unused imports and applied ruff formatting to the scripts and tests.
+
+### Security
+
+- W007: credential checks now work from filenames and patterns, with a secret scanner and an explicit ban on opening, printing, or copying a value.
+- W011: external content is handled as data before the first fetch, with no credentials in queries and no automatic link following.
+- W013: removed the hook installer that wrote into `.git/hooks`; checks stay manual and CI-enforced.
 
 ## 2.0.0 - 2026-12-13
 
