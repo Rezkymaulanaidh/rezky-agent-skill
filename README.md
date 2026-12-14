@@ -276,7 +276,7 @@ A narrower skill wins on its own subject. This skill wins on evidence, completen
 ├── scripts/
 │   ├── validate.py
 │   ├── eval_run.py
-│   └── hooks/
+│   └── ras_common.py
 └── tests/
 ```
 
@@ -294,11 +294,7 @@ The validator checks structure, section numbering, link targets and anchors, rub
 
 The eval runner lists cases, prints a run sheet for one case, records a result, and reports coverage. Cases are judged against `must_do` and `must_not_do`; see [`evals/README.md`](evals/README.md).
 
-To run the same three checks before every commit:
-
-```bash
-bash scripts/hooks/install.sh
-```
+Run the three commands before every commit. CI runs the same three on every push and pull request.
 
 ## Limits
 

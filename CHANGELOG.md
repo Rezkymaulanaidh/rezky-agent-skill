@@ -8,6 +8,15 @@ All notable changes to this skill. The format follows Keep a Changelog; the vers
 
 - aislop score badge in the README.
 
+### Changed
+
+- Credential checks now work from filenames and patterns, with a secret scanner and an explicit ban on opening or printing a value.
+- External fetches require `references/integrity.md` first, fetch only needed URLs, and never follow links embedded in fetched content.
+
+### Removed
+
+- The optional git-hook installer. The same three commands remain the documented pre-commit check, and CI enforces them.
+
 ### Fixed
 
 - Split shared parsing helpers into `scripts/ras_common.py` so `scripts/validate.py` stays under the file-size rule.

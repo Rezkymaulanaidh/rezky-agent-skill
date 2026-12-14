@@ -41,8 +41,8 @@ Five phases: Scope, Research, Verify, Build, Audit. Skipping one is a decision y
 
 - Skip: `SKILL.md` only.
 - Light: add one domain module when the artifact has a craft minimum.
-- Standard: add `references/evidence.md` when claims are material, `references/artifacts.md` when generating a file.
-- Deep: add the modules the task spans, `references/integrity.md` when sources are untrusted or data is personal, `references/iteration.md` only when the gate fails.
+- Standard: add `references/evidence.md` when claims are material, `references/integrity.md` before the first external fetch, `references/artifacts.md` when generating a file.
+- Deep: add the modules the task spans, `references/integrity.md` before the first external fetch or when data is personal, `references/iteration.md` only when the gate fails.
 
 No numeric cap on files or searches. The stop rule is coverage: stop when every material claim is labelled and the next source would repeat one you already have. A fixed search count is not a quality target.
 
@@ -66,7 +66,7 @@ Write a short brief before searching or drafting:
 
 ## 4. Phase 2 - Research
 
-Read `references/evidence.md` before the first search in Standard and Deep. If the subject module defines what counts as evidence (`regulated`, `security`, `academic`), read it before searching too; otherwise read it in Build. The minimum output is a claims inventory and an evidence table: one row per claim-source pair, with a Claim ID, tier, date, locator, and whether the source supports the claim. The table format and coverage arithmetic are in `assets/evidence-table.md`.
+Read `references/evidence.md` before the first search in Standard and Deep. Read `references/integrity.md` before the first external fetch and apply its fetch rules: only the URLs the task needs, no links embedded in fetched content, no credentials in queries. If the subject module defines what counts as evidence (`regulated`, `security`, `academic`), read it before searching too; otherwise read it in Build. The minimum output is a claims inventory and an evidence table: one row per claim-source pair, with a Claim ID, tier, date, locator, and whether the source supports the claim. The table format and coverage arithmetic are in `assets/evidence-table.md`.
 
 - Primary before commentary. Two independent sources per material claim, at least one S1 or S2.
 - One source: label **S**, keep it off the main conclusion, disclose it. None: **U**, narrow, or cut.

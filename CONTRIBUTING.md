@@ -20,13 +20,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/eval_run.py --check
 ```
 
-All three must pass before a pull request. To run them automatically:
-
-```bash
-bash scripts/hooks/install.sh
-```
-
-The hook runs the same three commands on every commit.
+All three must pass before a pull request. CI runs them on every push and pull request.
 
 ## What the validator enforces
 
