@@ -23,6 +23,7 @@
   <img alt="Thirty-five eval cases" src="https://img.shields.io/badge/evals-35-0969da?style=flat-square">
   <img alt="Ten hard fails" src="https://img.shields.io/badge/hard%20fails-10-0969da?style=flat-square">
   <img alt="Weighted 100-point rubric" src="https://img.shields.io/badge/rubric-100%20points-0969da?style=flat-square">
+  <img alt="Skill Directory" src="https://skillsdirectory.com/api/skills/rezkymaulanaidh-rezky-agent-skill/badge">
 </p>
 
 <p align="center">
