@@ -2,6 +2,51 @@
 
 All notable changes to this skill. The format follows Keep a Changelog; the version follows Semantic Versioning. The current version is in `VERSION`.
 
+## [2.0.2] - 2026-04-25
+
+### Added
+
+- **`AGENTS.md`** — recommended agent configuration at the repo root. Wires
+  three pillars: Karpathy Guidelines (change discipline), RAS (tiered
+  quality gate), and Codebase Memory MCP (graph-first discovery, optional).
+  Default-ON, user-overridable per session, version-free. Follows the
+  cross-tool AGENTS.md standard — read natively by Codex, OpenCode, Cursor,
+  GitHub Copilot, Gemini CLI, Zed, Aider, Windsurf, Cline, and others.
+- **`scripts/validate-agents.sh`** — structural validator for `AGENTS.md`
+  (39 checks: sections, tier names, gate numerics, output contract,
+  evidence labels, sub-agent rules, precedence order, fence balance, size).
+  Supports `--strict` to treat warnings as errors.
+- **`.github/workflows/validate-agents.yml`** — CI on push/PR to keep
+  `AGENTS.md` in sync with the RAS contract. Runs the validator in strict
+  mode and uploads the file on failure.
+- **README: Recommended AGENTS.md** — new section explaining the three
+  pillars, the default-ON / per-session-override model, and a `curl`
+  one-liner for copying `AGENTS.md` into a project.
+- **README: Compatibility** — documents the cross-tool AGENTS.md standard,
+  lists the runtimes that read it natively, and gives the Claude Code
+  fallback (`@AGENTS.md` import or symlink).
+
+### Changed
+
+- **README** — restructured. Internal links are now relative (`./AGENTS.md`,
+  `SKILL.md`, `references/...`) instead of absolute GitHub URLs, so they
+  survive forks and render correctly locally. `Contents`, `What you get`,
+  `Repository layout`, `Validation and evals`, and `Versioning` updated to
+  reflect the new files.
+- **Repository layout** — adds `AGENTS.md`, `.github/workflows/`,
+  `scripts/validate-agents.sh`.
+- **Validation and evals** — adds `./scripts/validate-agents.sh --strict`
+  alongside the existing `validate.py`, unittest, and `eval_run.py` checks.
+
+### Notes
+
+- No breaking changes. `SKILL.md` behaviour, tier names, scoring, and
+  hard fails are unchanged.
+- `AGENTS.md` is a configuration companion, not part of the skill itself.
+  It carries no version string; `validate-agents.sh` catches drift against
+  the RAS contract.
+- `VERSION` bumped 2.0.1 → 2.0.2.
+
 ## 2.0.1 - 2026-12-14
 
 ### Added
