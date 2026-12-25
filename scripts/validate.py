@@ -463,6 +463,69 @@ def check_docs(root: Path, report: Report) -> None:
         if not (root / name).exists():
             report.error(f"{name}: missing")
 
+def check_agents(root: Path, report: Report) -> None:
+    path = root / "AGENTS.md"
+    if not path.exists():
+        report.error("AGENTS.md: missing")
+        return
+
+    text = path.read_text(encoding="utf-8")
+
+    if not text.startswith("# AGENT RULES"):
+        report.error("AGENTS.md: must start with '# AGENT RULES'")
+    if "NON-NEGOTIABLE" in text:
+        report.error("AGENTS.md: must not use the old NON-NEGOTIABLE title")
+
+    for heading in (
+        "ALWAYS ASK",
+        "TIER CLASSIFICATION",
+        "KARPATHY",
+        "RAS",
+        "CODEBASE MEMORY MCP",
+        "SUB-AGENTS",
+    ):
+        if heading not in text:
+            report.error(f"AGENTS.md: missing section {heading!r}")
+
+    for needle in (
+        "Karpathy",
+        "rezky-agent-skill",
+        "Codebase Memory MCP",
+        "`skip`",
+        "`light`",
+        "`standard`",
+        "`deep`",
+        "`OFF`",
+        "Ambiguity resolves down",
+        "75/100",
+        "Accuracy ≥2",
+        "Traceability ≥2",
+        "0 hard fails",
+        "max 3 rounds",
+        "Assumptions",
+        "Verification",
+        "Limitations",
+        "Next check",
+        "`Checked:`",
+        "V (verified)",
+        "S1/S2/S3",
+        "N≥1",
+        "N=0",
+        "explicit approval",
+        "No nesting",
+        "spawn events",
+        "RAS audit subagent",
+        "constraint > craft > format > style",
+    ):
+        if needle not in text:
+            report.error(f"AGENTS.md: missing required text {needle!r}")
+
+    if text.count("```") % 2:
+        report.error("AGENTS.md: unbalanced code fences")
+
+    size = len(text.encode("utf-8"))
+    if size > 12000:
+        report.warnings.append(f"AGENTS.md: {size} bytes; consider trimming")
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -480,6 +543,7 @@ def main(argv: list[str] | None = None) -> int:
         check_license(root, report)
     if (root / "SKILL.md").exists():
         check_skill(root, report)
+    check_agents(root, report)
     check_links(root, report)
     if (root / "README.md").exists() and (root / "assets" / "scorecard.md").exists():
         check_parity(root, report)
