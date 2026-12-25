@@ -54,6 +54,7 @@ It runs in four effort tiers, reads only the modules a task needs, and ends with
 - [Why this exists](#why-this-exists)
 - [What you get](#what-you-get)
 - [Install](#install)
+- [Recommended AGENTS.md](#recommended-agents.md)
 - [Tiers](#tiers)
 - [The five phases](#the-five-phases)
 - [Evidence model](#evidence-model)
@@ -112,6 +113,45 @@ Verify the checkout before installing:
 ```bash
 python3 scripts/validate.py
 ```
+## Recommended AGENTS.md
+
+[`AGENTS.md`](./AGENTS.md) at the repository root is the recommended configuration for any runtime that reads the AGENTS.md standard. It wires the three pillars together:
+
+* **Karpathy Guidelines** — change discipline: think, simplify, surgical edits, verify.
+* **RAS** — this skill: tiered quality gate and bounded fix loops.
+* **Codebase Memory MCP** — graph-first code discovery (optional, never forced).
+
+It is **default-ON and user-overridable per session**: every session opens with one compact confirmation prompt covering pillar states and tier. If you do not use Codebase Memory MCP, answer `OFF` at the prompt — no edit required.
+
+Copy it to your project rot:
+
+```bash
+curl -O https://raw.githubusercontent.com/Rezkymaulanaidh/rezky-agent-skill/main/AGENTS.md
+```
+
+Or work directly in this repository — `AGENTS.md` applies here automatically.
+
+`AGENTS.md` is a configuration companion, not part of the skill itself. RAS still works without it; the skill's `SKILL.md` remains the source of truth for tiers, gates, and contracts. The two are kept in sync and checked by the validator.
+
+## Compatibility
+
+`AGENTS.md` follows the cross-tool AGENTS.md standard: plain Markdown, no frontmatter, no required fields. It is read natively by Codex, OpenCode, Cursor, GitHub Copilot coding agent, Gemini CLI, Zed, Aider, Windsurf, Cline, and other agents that implement the standard.
+
+**Claude Code** reads `AGENTS.md` as a fallback when no `CLAUDE.md` exists in the path. To make it explicit, either import it:
+
+```bash
+echo '@AGENTS.md' > CLAUDE.md
+```
+
+or symlink it:
+
+```bash
+ln -s AGENTS.md CLAUDE.md
+```
+
+For tool-specific files, keep `AGENTS.md` as the single source of truth and let `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md` import or symlink to it instead of duplicating content.
+
+The skill itself (`SKILL.md`) follows the Agent Skills layout and is read by Claude Code, OpenCode, Codex, and Cursor from the paths in the install table.
 
 ## Tiers
 
