@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Quality gate for judged deliverables: four effort tiers, source tiers with deterministic verification, 13 domain modules, a weighted 100-point rubric with 10 hard fails, a bounded fix loop, and a 4-block output contract.",
-    "version": "2.0.1"
+    "version": "2.0.2"
   },
   "plugins": [
     {

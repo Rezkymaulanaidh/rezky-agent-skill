@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-REQUIRED = ("SKILL.md", "README.md", "LICENSE")
+REQUIRED = ("SKILL.md", "README.md", "LICENSE", "AGENTS.md")
 CANONICAL_LICENSE_PREFIX = "MIT License"
 TIERS = ("skip", "light", "standard", "deep")
 CONTRACT_BLOCKS = ("Assumptions:", "Verification:", "Limitations:", "Next check:")

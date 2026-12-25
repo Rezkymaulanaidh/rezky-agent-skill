@@ -195,6 +195,7 @@ class Fixture(unittest.TestCase):
             'MIT License\n\nCopyright (c) 2026 Test\n\nPermission is hereby granted, free of charge.\n\nTHE SOFTWARE IS PROVIDED "AS IS".\n',
         )
         self.write("SKILL.md", skill_text(self.name, fails=fails))
+        self.write("AGENTS.md", (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
         self.write("README.md", readme_text([case["id"] for case in case_list]))
         self.write("assets/scorecard.md", scorecard_text(fails=fails))
         self.write("assets/evidence-table.md", "# Evidence\n\nTable.\n")
@@ -611,6 +612,46 @@ class DocsTests(Fixture):
         code, output = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("eval_run.py", output)
+
+
+class AgentsTests(Fixture):
+    def agents(self) -> str:
+        return (self.root / "AGENTS.md").read_text(encoding="utf-8")
+
+    def test_missing(self) -> None:
+        self.build()
+        (self.root / "AGENTS.md").unlink()
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("AGENTS.md: missing", output)
+
+    def test_old_title(self) -> None:
+        self.build()
+        self.write(
+            "AGENTS.md",
+            self.agents().replace(
+                "# AGENT RULES (DEFAULT-ON, USER-OVERRIDABLE)",
+                "# AGENT RULES (NON-NEGOTIABLE)",
+                1,
+            ),
+        )
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("NON-NEGOTIABLE", output)
+
+    def test_missing_section(self) -> None:
+        self.build()
+        self.write("AGENTS.md", self.agents().replace("SUB-AGENTS", "OTHER", 1))
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("SUB-AGENTS", output)
+
+    def test_unbalanced_fence(self) -> None:
+        self.build()
+        self.write("AGENTS.md", self.agents() + "\n```text\n")
+        code, output = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("code fences", output)
 
 
 class MainTests(Fixture):

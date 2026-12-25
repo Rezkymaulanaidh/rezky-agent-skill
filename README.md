@@ -149,7 +149,7 @@ or symlink it:
 ln -s AGENTS.md CLAUDE.md
 ```
 
-For tool-specific files, keep `AGENTS.md` as the single source of truth and let `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md` import or symlink to it instead of duplicating content.
+For tool-specific files, keep `AGENTS.md` as the single source of truth and let `CLAUDE.md`, `GEMINI.md`, and other instruction files import or symlink to it instead of duplicating content.
 
 The skill itself (`SKILL.md`) follows the Agent Skills layout and is read by Claude Code, OpenCode, Codex, and Cursor from the paths in the install table.
 
