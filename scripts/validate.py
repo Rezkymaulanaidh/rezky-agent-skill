@@ -44,6 +44,82 @@ from ras_common import (
     strip_code,
 )
 
+AGENTS_WARN_BYTES = 12_000
+
+def check_agents(root: Path, report: Report) -> None:
+    path = root / "AGENTS.md"
+    if not path.exists():
+        report.error("AGENTS.md: missing")
+        return
+
+    text = read(path)
+
+    if not text.startswith("# AGENT RULES"):
+        report.error("AGENTS.md: must start with '# AGENT RULES'")
+    if "NON-NEGOTIABLE" in text:
+        report.error("AGENTS.md: must not use the old NON-NEGOTIABLE title")
+
+    numbers = re.findall(r"^##\s+(\d+)\.", text, re.MULTILINE)
+    if numbers != [str(i) for i in range(1, 7)]:
+        report.error(f"AGENTS.md: sections must be numbered 1..6, found {numbers}")
+
+    required_headings = (
+        "ALWAYS ASK",
+        "TIER CLASSIFICATION",
+        "KARPATHY",
+        "RAS",
+        "CODEBASE MEMORY MCP",
+        "SUB-AGENTS",
+    )
+    for heading in required_headings:
+        if not re.search(
+            rf"^##\s+\d+\.\s+.*{re.escape(heading)}", text, re.MULTILINE
+        ):
+            report.error(f"AGENTS.md: missing section {heading!r}")
+
+    required = (
+        "Karpathy",
+        "RAS",
+        "rezky-agent-skill",
+        "Codebase Memory MCP",
+        "`skip`",
+        "`light`",
+        "`standard`",
+        "`deep`",
+        "`OFF`",
+        "Ambiguity resolves down",
+        "75/100",
+        "Accuracy ≥2",
+        "Traceability ≥2",
+        "0 hard fails",
+        "max 3 rounds",
+        "Assumptions",
+        "Verification",
+        "Limitations",
+        "Next check",
+        "`Checked:`",
+        "V (verified)",
+        "S1/S2/S3",
+        "N≥1",
+        "N=0",
+        "No nesting",
+        "spawn events",
+        "RAS audit subagent",
+        "constraint > craft > format > style",
+    )
+    for needle in required:
+        if needle not in text:
+            report.error(f"AGENTS.md: missing required text {needle!r}")
+
+    if "explicit approval" not in text and "approval of declared" not in text:
+        report.error("AGENTS.md: sub-agent approval gate is not stated")
+
+    if text.count("```") % 2:
+        report.error("AGENTS.md: unbalanced code fences")
+
+    size = len(text.encode("utf-8"))
+    if size > AGENTS_WARN_BYTES:
+        report.warn(f"AGENTS.md: {size} bytes; consider trimming")
 
 def check_license(root: Path, report: Report) -> None:
     path = root / "LICENSE"
